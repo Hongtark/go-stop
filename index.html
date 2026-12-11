@@ -88,8 +88,17 @@ body.nolabels .chip{display:none}
 .netmodal .err{color:#c3141c;min-height:24px;margin-top:6px}
 #pauseOv{position:absolute;inset:0;z-index:8000;background:#000a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
 #pauseOv .pt{font-family:var(--fd);font-size:84px;color:#fff;-webkit-text-stroke:4px #1f4fc3;paint-order:stroke fill;letter-spacing:4px}
-#pauseOv .ps{font-family:var(--fd);font-size:28px;color:#ffe14d;animation:blink 1.4s infinite}
+#pauseOv .ps{font-family:var(--fd);font-size:24px;color:#ffe14d}
+#pauseOv .pbtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:900px}
+#pauseOv .pbtns .btn{font-family:var(--fd);font-size:30px;font-weight:normal;padding:12px 30px;border-radius:14px;min-width:190px}
+body.quietpause #pauseOv{display:none!important}
+.modal .sec{font-family:var(--fd);font-size:19px;color:#a0522d;text-align:left;margin:10px 0 2px;border-bottom:2px solid #d2bf90}
+.modal .optgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;min-width:640px}
+.modal input[type=range]{width:150px}
+body.touch .modal label{font-size:20px;padding:9px 0}body.touch .modal select{font-size:19px}body.touch .modal .sec{font-size:23px}
+body.touch .modal input[type=checkbox]{transform:scale(1.5)}body.touch .modal input[type=range]{width:190px}
 body.paused #stage *{animation-play-state:paused!important}
+body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:running!important}
 #tools{position:absolute;left:928px;top:304px;display:flex;gap:6px}
 .btn{font-family:inherit;font-size:14px;border:none;border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;color:#222;box-shadow:0 2px 0 #999;font-weight:bold}
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:none}
@@ -219,7 +228,7 @@ const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(TOUCH)document.body.classList.add('touch');
 /* =================== 저장/옵션 =================== */
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const OPT=Object.assign({sound:true,voice:true,bgm:true,bonus:true,labels:false,fx:true,speed:1,stake:100},LS.get('fw_opt'));
+const OPT=Object.assign({sound:true,voice:true,bgm:true,bonus:true,labels:false,fx:true,speed:1,stake:100,sfxVol:.9,bgmVol:.6,vib:true,firstPuk:true,guk:'ask',autoPause:true},LS.get('fw_opt'));
 const SAVE=Object.assign({money:100000,win:0,lose:0,draw:0,opp:{},me:11},LS.get('fw_save'));
 const saveOpt=()=>LS.set('fw_opt',OPT),saveGame=()=>LS.set('fw_save',SAVE);
 // 2인 대전(같은 Wi-Fi): 방장 브라우저가 게임을 진행하고 참가자는 화면만 따라 그린다
@@ -283,7 +292,7 @@ const SND={
     const list=this.pool[path]||(this.pool[path]=[]);
     let a=list.find(x=>x.paused||x.ended);
     if(!a){if(list.length<3){a=new Audio(path);a.preload='auto';list.push(a)}else{a=list[0];a.pause()}}
-    try{a.currentTime=0}catch(e){}a.volume=vol;const r=a.play();if(r&&r.catch)r.catch(()=>{});return a}catch(e){return null}},
+    try{a.currentTime=0}catch(e){}a.volume=Math.min(1,vol*OPT.sfxVol);const r=a.play();if(r&&r.catch)r.catch(()=>{});return a}catch(e){return null}},
   sfx(n,vol=.9){return this.play(`${A}sfx/${n}.mp3`,vol)},
 };
 const VMAP={Kiss:['vof_MainGameKiss','vom_MainGamekissM1'],BonusCar:['vof_MainGameBonusCar','vom_MainGameBonusCar'],ChongTong:['vof_ChongTongF1','vom_ChongTongF1'],Shake:['vof_ShakeF1','vom_ShakeF1']};
@@ -296,14 +305,14 @@ function voice(p,k){
 }
 const BGM={el:null,cur:null,
   play(name){if(this.cur===name&&this.el)return;this.stop();this.cur=name;if(!OPT.bgm||!name)return;
-    const a=new Audio(`${A}bgm/${name}.mp3`);a.loop=true;a.volume=.42;const r=a.play();if(r&&r.catch)r.catch(()=>{});this.el=a},
+    const a=new Audio(`${A}bgm/${name}.mp3`);a.loop=true;a.volume=.7*OPT.bgmVol;const r=a.play();if(r&&r.catch)r.catch(()=>{});this.el=a},
   stop(){if(this.el){this.el.pause();this.el=null}},
   refresh(){const c=this.cur;this.stop();this.cur=null;if(c)this.play(c)}
 };
 document.addEventListener('visibilitychange',()=>{const e=BGM.el;if(!e)return;if(document.hidden)e.pause();else{const r=e.play();if(r&&r.catch)r.catch(()=>{})}});
 let AC=null,SFXG,NOISE;
 function initAudio(){
-  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=.8;SFXG.connect(AC.destination);
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();SFXG=AC.createGain();SFXG.gain.value=.9*OPT.sfxVol;SFXG.connect(AC.destination);
     NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(AC.state!=='running')AC.resume();
 }
@@ -382,6 +391,7 @@ function layout(){
 }
 const POS={};
 function slam(id,strong){
+  if(OPT.vib&&navigator.vibrate)try{navigator.vibrate(strong?28:12)}catch(e){}
   const e=EL[id];e.classList.remove('slam');void e.offsetWidth;e.classList.add('slam');
   const p=POS[id];if(!p)return;
   const cx=p[0]+W*p[2]/2,cy=p[1]+H*p[2]/2,st=$('#stage');
@@ -634,7 +644,7 @@ async function doTurn(p,hid){
       if(pm.length===0){take.push(played.id,F);steal++;await ev(p,'쪽!','#7cf','Kiss',()=>SFX.good())}
       else if(pm.length===1){S.puk[fc.m]=p;S.pukCnt[p]++;shakeScreen();await ev(p,'뻑!','#c77dff','Bbuck',()=>SFX.puk());
         if(S.pukCnt[p]>=3){await endSpecial(p,'삼뻑');return 'end'}
-        if(S.tc[p]===1)await firstPuk(p)}  // 첫뻑: 자기 첫 차례에 난 뻑
+        if(S.tc[p]===1&&OPT.firstPuk)await firstPuk(p)}  // 첫뻑: 자기 첫 차례에 난 뻑
       else if(pm.length===2){take.push(played.id,F,...pm);steal++;await ev(p,'따닥!','#7cf','TtaDak',()=>SFX.good())}
       played=null;
     }
@@ -668,11 +678,12 @@ async function doTurn(p,hid){
 // 국진(9월 열끗): 먹은 사람이 쌍피로 쓸지 열끗으로 쓸지 고름
 const askGuk=()=>modal(`<h2>국진 (9월 열끗)</h2><div style="display:flex;gap:14px;align-items:center;justify-content:center"><img src="${cimg(CARDS.find(c=>c.guk).id)}" style="height:120px"><div class="help">쌍피(피 2장)로 쓸까요,<br>열끗으로 쓸까요?</div></div>`,
   [{label:'쌍피로',cls:'red',value:'pi'},{label:'열끗으로',value:'yeol'}],{onMount:ov=>ov.style.zIndex=7700});
+const gukBest=p=>{const t=m=>{S.gukMode[p]=m;const r=calc(p);return r.total*100+r.nP};return t('pi')>=t('yeol')?'pi':'yeol'};
 async function decideGuk(p){
   let v;
-  if(p===0)v=await askGuk();
-  else if(NETH())v=await netAsk('guk',{});
-  else{const t=m=>{S.gukMode[p]=m;const r=calc(p);return r.total*100+r.nP};v=t('pi')>=t('yeol')?'pi':'yeol'}
+  if(p===0&&OPT.guk==='ask')v=await askGuk();
+  else if(p===1&&NETH())v=await netAsk('guk',{});
+  else v=gukBest(p);
   S.gukMode[p]=v==='yeol'?'yeol':'pi';layout();renderPanels();
   floatText(S.gukMode[p]==='pi'?'국진 → 쌍피':'국진 → 열끗',560,p?60:600,'#ffe14d');await sleep(500);
 }
@@ -986,7 +997,7 @@ async function netAnswer(m){
   else if(m.kind==='shake')v=await askShake(m.ids);
   else if(m.kind==='choose')v=await chooseDlg(m.ids);
   else if(m.kind==='go')v=await askGo(m.sc,m.n);
-  else if(m.kind==='guk')v=await askGuk();
+  else if(m.kind==='guk')v=OPT.guk==='ask'?await askGuk():gukBest(0);
   if(NET)tx({t:'ans',v});
 }
 async function netResult(m){
@@ -1098,30 +1109,74 @@ async function p2pJoin(room){
 
 /* =================== 설정 / 도움말 =================== */
 function applyOpts(){document.body.classList.toggle('nolabels',!OPT.labels);document.body.classList.toggle('nofx',!OPT.fx);if(S.deck.length||S.field.length)layout();$('#bSound').textContent=OPT.sound?'🔊':'🔇';BGM.refresh()}
-$('#bSound').onclick=()=>{OPT.sound=!OPT.sound;OPT.bgm=OPT.sound;saveOpt();applyOpts()};
-$('#bOpt').onclick=()=>openOpt();$('#bHelp').onclick=()=>openHelp();
-$('#bQuit').onclick=async()=>{if(NET){const y=await modal('<h2>2인 대전을 끝낼까요?</h2><div>상대에게도 대전 종료가 알려집니다.</div>',[{label:'끝내기',cls:'red',value:1},{label:'계속하기',value:0}]);if(y){tx({t:'quit'});netEnd(null)}return}
-  const y=await modal('<h2>대전을 그만둘까요?</h2><div>진행 중인 판은 무효가 됩니다.</div>',[{label:'캐릭터 선택으로',cls:'red',value:1},{label:'계속하기',value:0}]);if(y)showSelect(1)};
-function openOpt(){
+$('#bSound').onclick=()=>withPause(()=>openSound());
+$('#bOpt').onclick=()=>withPause(()=>openOpt());$('#bHelp').onclick=()=>withPause(()=>openHelp());
+// 게임 중에 창을 열면 그동안 게임을 멈춤(일시정지 화면은 숨김). 닫으면 이어서 진행
+async function withPause(f){
+  const auto=OPT.autoPause&&inGame()&&!PAUSED;
+  if(auto){document.body.classList.add('quietpause');setPause(true)}
+  try{return await f()}finally{if(auto&&PAUSED){setPause(false)}document.body.classList.remove('quietpause')}
+}
+// 홈(메뉴)으로: 진행 중인 판은 무효
+async function askHome(z){
+  const y=await modal(NET?'<h2>홈으로 갈까요?</h2><div>2인 대전이 끝나고 상대에게도 알려집니다.</div>':'<h2>홈으로 갈까요?</h2><div>진행 중인 판은 무효가 됩니다.<br>지금까지 저장된 돈·전적은 그대로 남습니다.</div>',
+    [{label:'🏠 홈으로',cls:'red',value:1},{label:'계속하기',value:0}],{onMount:ov=>{if(z)ov.style.zIndex=z}});
+  if(!y)return;
+  if(NET){tx({t:'quit'});netEnd(null);return}
+  S.gen++;S.running=false;S.wait=null;RESUME=[];
+  if(PAUSED)setPause(false,true);document.body.classList.remove('quietpause');
+  clearMarks();document.querySelectorAll('.overlay').forEach(o=>o.remove());$('#scRes').style.display='none';
+  setMsg('');showMenu();
+}
+// 소리 창: 켜고 끄기 + 음량
+function openSound(z){
   const chk=(k,t)=>`<label>${t}<input type="checkbox" data-k="${k}" ${OPT[k]?'checked':''}></label>`;
-  return modal(`<h2>설정</h2><div style="min-width:380px">
-   ${chk('sound','효과음 (원작)')}${chk('bgm','배경음악 (원작)')}${chk('voice','캐릭터 음성 (원작)')}${chk('fx','입체 연출 (패 두께·먼지)')}${chk('labels','카드에 월 숫자 표시')}${chk('bonus','보너스패 사용 (다음 판부터)')}
-   <label>점당 금액<select data-k="stake">${[10,100,500,1000,5000,10000].map(v=>`<option value="${v}" ${OPT.stake==v?'selected':''}>${v.toLocaleString()}원</option>`).join('')}</select></label>
-   <label>게임 속도<select data-k="speed">${[[.75,'느리게'],[1,'보통'],[1.5,'빠르게'],[2.2,'매우 빠르게']].map(([v,t])=>`<option value="${v}" ${OPT.speed==v?'selected':''}>${t}</option>`).join('')}</select></label>
-   <label>자금·전적 초기화<button class="btn" data-reset>초기화</button></label></div>`,
-   [{label:'닫기',cls:'gold',value:1}],{onMount:(ov)=>{
-     ov.querySelectorAll('input[data-k]').forEach(e=>e.onchange=()=>{OPT[e.dataset.k]=e.checked;saveOpt();applyOpts()});
-     ov.querySelectorAll('select[data-k]').forEach(e=>e.onchange=()=>{OPT[e.dataset.k]=+e.value;saveOpt();renderPanels()});
-     ov.querySelector('[data-reset]').onclick=()=>{SAVE.money=100000;SAVE.opp={};SAVE.win=SAVE.lose=SAVE.draw=0;saveGame();renderPanels()};
+  const rng=(k,t)=>`<label>${t}<input type="range" min="0" max="1" step="0.05" data-r="${k}" value="${OPT[k]}"></label>`;
+  return modal(`<h2>소리</h2><div style="min-width:400px">${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동 (안드로이드)')}</div>`,
+    [{label:'🔇 모두 끄기',value:'mute'},{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z;bindOpts(ov)}})
+    .then(v=>{if(v==='mute'){OPT.sound=OPT.bgm=OPT.voice=false;saveOpt();applyOpts()}});
+}
+function bindOpts(ov){
+  ov.querySelectorAll('input[data-k]').forEach(e=>e.onchange=()=>{OPT[e.dataset.k]=e.checked;saveOpt();applyOpts()});
+  ov.querySelectorAll('input[data-r]').forEach(e=>{e.oninput=()=>{OPT[e.dataset.r]=+e.value;applyVol()};e.onchange=()=>{saveOpt();if(e.dataset.r==='sfxVol')SFX.chak()}});
+  ov.querySelectorAll('select[data-k]').forEach(e=>e.onchange=()=>{const v=e.value;OPT[e.dataset.k]=isNaN(+v)?v:+v;saveOpt();renderPanels()});
+}
+function applyVol(){if(BGM.el)BGM.el.volume=.7*OPT.bgmVol;if(SFXG)SFXG.gain.value=.9*OPT.sfxVol}
+$('#bQuit').onclick=async()=>{if(NET){const y=await modal('<h2>2인 대전을 끝낼까요?</h2><div>상대에게도 대전 종료가 알려집니다.</div>',[{label:'끝내기',cls:'red',value:1},{label:'계속하기',value:0}]);if(y){tx({t:'quit'});netEnd(null)}return}
+  const y=await withPause(()=>modal('<h2>대전을 그만둘까요?</h2><div>진행 중인 판은 무효가 됩니다.</div>',[{label:'🏠 홈으로',cls:'red',value:'home'},{label:'상대 바꾸기',value:'sel'},{label:'계속하기',value:0}]));
+  if(y==='sel')showSelect(1);else if(y==='home'){S.gen++;S.running=false;S.wait=null;clearMarks();document.querySelectorAll('.overlay').forEach(o=>o.remove());setMsg('');showMenu()}};
+function openOpt(z){
+  const chk=(k,t)=>`<label>${t}<input type="checkbox" data-k="${k}" ${OPT[k]?'checked':''}></label>`;
+  const rng=(k,t)=>`<label>${t}<input type="range" min="0" max="1" step="0.05" data-r="${k}" value="${OPT[k]}"></label>`;
+  const sel=(k,t,list)=>`<label>${t}<select data-k="${k}">${list.map(([v,n])=>`<option value="${v}" ${OPT[k]==v?'selected':''}>${n}</option>`).join('')}</select></label>`;
+  const net=NETL();
+  return modal(`<h2>설정</h2><div class="optgrid"><div>
+   <div class="sec">소리</div>${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동 (안드로이드)')}
+   <div class="sec">화면</div>${sel('speed','게임 속도',[[.75,'느리게'],[1,'보통'],[1.5,'빠르게'],[2.2,'매우 빠르게']])}${chk('fx','입체 연출 (패 두께·먼지)')}${chk('labels','카드에 월 숫자 표시')}${chk('autoPause','창을 열면 게임 멈춤')}
+  </div><div>
+   <div class="sec">규칙${net?' <small>(2인 대전은 방장 설정)</small>':''}</div>
+   ${sel('stake','점당 금액',[10,100,500,1000,5000,10000].map(v=>[v,v.toLocaleString()+'원']))}
+   ${chk('bonus','보너스패 사용 (다음 판부터)')}${chk('firstPuk','첫뻑 (첫 차례 뻑 → 피 1장)')}
+   ${sel('guk','국진(9월 열끗)',[['ask','먹을 때 묻기'],['auto','유리한 쪽 자동']])}
+   <div class="sec">기록</div>
+   <label>보유 ${won(SAVE.money)} · ${SAVE.win}승 ${SAVE.lose}패 ${SAVE.draw}무</label>
+   <label>자금·전적 초기화<button class="btn" data-reset>초기화</button></label>
+  </div></div>`,
+   [{label:'닫기',cls:'gold',value:1}],{onMount:(ov)=>{if(z)ov.style.zIndex=z;bindOpts(ov);
+     ov.querySelector('[data-reset]').onclick=async()=>{
+       const y=await modal('<h2>초기화할까요?</h2><div>돈은 100,000원, 전적과 상대 자금은 처음으로 돌아갑니다.<br>되돌릴 수 없습니다.</div>',[{label:'초기화',cls:'red',value:1},{label:'취소',value:0}],{onMount:o=>o.style.zIndex=(z||6000)+200});
+       if(!y)return;SAVE.money=100000;SAVE.opp={};SAVE.win=SAVE.lose=SAVE.draw=0;saveGame();renderPanels();
+       const l=ov.querySelector('.sec+label');if(l)l.textContent=`보유 ${won(SAVE.money)} · 0승 0패 0무`;if($('#scMenu').style.display!=='none')showMenu()};
    }});
 }
-function openHelp(){return modal(`<h2>맞고 규칙</h2><div class="help">
+function openHelp(z){return modal(`<h2>맞고 규칙</h2><div class="help">
 <h3>조작</h3>패 클릭 또는 숫자키 1~0 (오른쪽 아래 칸 번호). 대화상자는 ○ = Enter, □/✕ = Esc. 캐릭터 선택은 방향키.
 <h3>진행</h3>각자 10장, 바닥 8장. 손패 1장을 내고 더미에서 1장을 뒤집어 같은 월의 패를 가져옵니다. 먼저 <b>7점</b>을 내면 <b>고</b> 또는 <b>스톱</b>.
-<h3>점수</h3>• 광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점<br>• 열끗 5장 1점부터 +1 · <b>고도리</b> 5점<br>• 띠 5장 1점부터 +1 · <b>홍단/청단/초단</b> 각 3점<br>• 피 10장 1점부터 +1 (쌍피 2, 쓰리피 3, 국진은 유리하게 자동 계산)
+<h3>점수</h3>• 광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점<br>• 열끗 5장 1점부터 +1 · <b>고도리</b> 5점<br>• 띠 5장 1점부터 +1 · <b>홍단/청단/초단</b> 각 3점<br>• 피 10장 1점부터 +1 (쌍피 2, 쓰리피 3, 국진은 쌍피·열끗 중 선택)
 <h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>국진</b>(9월 열끗): 먹을 때 쌍피로 쓸지 열끗으로 쓸지 고름<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
 <h3>배수</h3>1고 +1, 2고 +2, 3고부터 ×2씩 · 피박·광박·멍따·고박 각 ×2 · 나가리 다음 판 ×2
-<h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.</div>`,[{label:'닫기',cls:'gold',value:1}])}
+<h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.
+<h3>게임 중 버튼</h3>오른쪽 위 상대 그림: 일시 정지(계속·소리·설정·규칙·홈으로) · 🔊 소리 · ⚙ 설정 · 📜 규칙 · 🚪 나가기. P 키로도 일시 정지.</div>`,[{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z}})}
 
 /* =================== 화면 맞춤 / 시작 =================== */
 function fit(){
@@ -1136,7 +1191,14 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 function goFull(){const d=document.documentElement;if(document.fullscreenElement||!d.requestFullscreen)return;
   d.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}
 if(TOUCH){$('#bFull').style.display='';['bSound','bOpt','bHelp','bQuit'].forEach(id=>{const b=$('#'+id);b.textContent=b.textContent.split(' ')[0]})}
-{const ov=document.createElement('div');ov.id='pauseOv';ov.innerHTML='<div class="pt">일시 정지</div><div class="ps">화면을 누르면 계속합니다</div>';$('#stage').appendChild(ov)}
+{const ov=document.createElement('div');ov.id='pauseOv';
+  ov.innerHTML=`<div class="pt">일시 정지</div><div class="ps">빈 곳을 눌러도 계속합니다</div>
+  <div class="pbtns"><button class="btn gold" data-p="go">▶ 계속하기</button><button class="btn" data-p="snd">🔊 소리</button><button class="btn" data-p="opt">⚙ 설정</button>
+  <button class="btn" data-p="help">📜 규칙</button><button class="btn red" data-p="home">🏠 홈으로</button></div>`;$('#stage').appendChild(ov);
+  ov.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();SFX.click();const k=b.dataset.p;
+    if(k==='go')setPause(false);
+    else if(k==='snd')await openSound(8100);else if(k==='opt')await openOpt(8100);else if(k==='help')await openHelp(8100);
+    else if(k==='home')askHome(8100)}))}
 const inGame=()=>['scTitle','scMenu','scSel','scRes'].every(id=>$('#'+id).style.display==='none');
 function setPause(on,remote){
   if(on===PAUSED)return;if(on&&!inGame())return;if(!remote&&NETL())tx({t:'pause',on});
@@ -1146,8 +1208,8 @@ function setPause(on,remote){
     const q=RESUME;RESUME=[];q.forEach(f=>f())}
 }
 $('#poster').addEventListener('click',e=>{e.stopPropagation();SFX.click();setPause(true)});
-$('#pauseOv').addEventListener('click',e=>{e.stopPropagation();setPause(false)});
-document.addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){if(PAUSED)setPause(false);else setPause(true)}else if(PAUSED){e.stopImmediatePropagation();e.preventDefault();if(OK.includes(e.key))setPause(false)}},true);
+$('#pauseOv').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='pauseOv'||e.target.classList.contains('pt')||e.target.classList.contains('ps'))setPause(false)});
+document.addEventListener('keydown',e=>{if(document.querySelector('.overlay .modal')&&PAUSED)return;if(e.key==='p'||e.key==='P'){if(PAUSED)setPause(false);else setPause(true)}else if(PAUSED){e.stopImmediatePropagation();e.preventDefault();if(OK.includes(e.key))setPause(false)}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inGame())setPause(true)});
 $('#bFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else goFull()};
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
