@@ -62,27 +62,27 @@ body.nofx #mat::after{display:none}
 .card.jolt .inner{animation:jolt var(--jd,.32s) ease-out var(--jdl,0s)}
 @keyframes jolt{0%{transform:none}30%{transform:translate(var(--jx),var(--jy)) rotate(var(--jr))}65%{transform:translate(calc(var(--jx)*-.25),calc(var(--jy)*-.25)) rotate(calc(var(--jr)*-.3))}100%{transform:none}}
 @keyframes slam{0%{transform:scale(1.25)}60%{transform:scale(.96)}100%{transform:scale(1)}}
-.chip{position:absolute;font:bold 11px/1 sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:3px;padding:2px 3px;pointer-events:none;right:2px;top:2px}
+.chip{position:absolute;font:bold 14px/1 sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:3px;padding:2px 3px;pointer-events:none;right:2px;top:2px}
 body.nolabels .chip{display:none}
 /* 게임 UI */
 .av{position:absolute;width:132px;height:138px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
 .av.turn{animation:bob 1s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) scale(1.04)}}
-.pinfo{position:absolute;left:12px;width:300px;color:#222;font-size:17px;line-height:1.3;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
-.pinfo .nm{font-weight:bold;font-size:17px}.pinfo .money{color:#9a5a00;font-weight:bold}
+.pinfo{position:absolute;left:12px;width:300px;color:#222;font-size:19px;line-height:1.3;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.pinfo .nm{font-weight:bold;font-size:20px}.pinfo .money{color:#9a5a00;font-weight:bold}
 .pinfo .cnt b{color:#c3141c}
-.tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
-.tag{font-size:12px;padding:1px 6px;border-radius:9px;background:#555;color:#fff;text-shadow:none}
+.tags{display:flex;flex-wrap:wrap;gap:3px;position:absolute;right:0;top:0;width:160px;justify-content:flex-end}
+.tag{font-size:15px;padding:1px 7px;border-radius:9px;background:#555;color:#fff;text-shadow:none}
 .tag.go{background:#d22}.tag.sh{background:#c06a00}.tag.pk{background:#6a3d9a}.tag.bm{background:#333;border:1px solid #f80}.tag.cb{background:#1d6f42}
 .score{position:absolute;left:344px;width:82px;letter-spacing:-3px;height:48px;text-align:right;font-family:var(--fd);font-size:48px;line-height:48px;letter-spacing:-2px;color:#fff;-webkit-text-stroke:2.5px #8a0010;paint-order:stroke fill;text-shadow:0 3px 0 #0006}
 .score.pop{animation:pop .5s}
 @keyframes pop{0%{transform:scale(1.7);color:#ffe14d}100%{transform:scale(1)}}
-#info{position:absolute;left:10px;top:246px;width:284px;height:230px;color:#fff;font-size:18px;padding:12px 14px;box-sizing:border-box;overflow:hidden;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+#info{position:absolute;left:10px;top:246px;width:284px;height:230px;color:#fff;font-size:20px;padding:12px 14px;box-sizing:border-box;overflow:hidden;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 #info .turnmsg{font-family:var(--fd);font-size:27px;line-height:1.2;color:#ffe14d;margin-bottom:8px;-webkit-text-stroke:4px #3a1a00;paint-order:stroke fill;text-shadow:none}
-#info .log div{font-size:17px;border-bottom:1px dashed #fff5;padding:2px 0}
-#mbox{position:absolute;left:930px;top:392px;width:336px;height:92px;color:#fff;font-size:17px;line-height:1.45;padding:4px 12px;box-sizing:border-box;text-shadow:0 0 3px #000,0 0 3px #000}
+#info .log div{font-size:19px;border-bottom:1px dashed #fff5;padding:2px 0}
+#mbox{position:absolute;left:930px;top:392px;width:336px;height:92px;color:#fff;font-size:19px;line-height:1.4;padding:4px 12px;box-sizing:border-box;text-shadow:0 0 3px #000,0 0 3px #000}
 #mbox b{color:#ffe14d}
-#deckinfo{position:absolute;z-index:150;left:540px;top:350px;width:136px;text-align:center;color:#fff;font-size:18px;-webkit-text-stroke:3px #3a2a10;paint-order:stroke fill}
+#deckinfo{position:absolute;z-index:150;left:558px;top:362px;width:110px;text-align:center;color:#fff;font-size:21px;-webkit-text-stroke:3px #3a2a10;paint-order:stroke fill}
 #poster{position:absolute;left:1054px;top:0;width:226px;cursor:pointer;filter:drop-shadow(0 3px 4px #0005);-webkit-user-drag:none}
 #netWarn{position:absolute;left:0;right:0;top:300px;margin:auto;width:520px;z-index:7800;text-align:center;font-family:var(--fd);font-size:30px;color:#fff;background:#000c;border-radius:16px;padding:18px;pointer-events:none}
 .netmodal{text-align:center;min-width:420px}.netmodal .roomno{font-family:var(--fd);font-size:96px;letter-spacing:14px;color:#c3145c;line-height:1.1}
@@ -94,7 +94,7 @@ body.nolabels .chip{display:none}
 #pauseOv .pbtns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:900px}
 #pauseOv .pbtns .btn{font-family:var(--fd);font-size:30px;font-weight:normal;padding:12px 30px;border-radius:14px;min-width:190px}
 body.quietpause #pauseOv{display:none!important}
-.modal .sec{font-family:var(--fd);font-size:19px;color:#a0522d;text-align:left;margin:10px 0 2px;border-bottom:2px solid #d2bf90}
+.modal .sec{font-family:var(--fd);font-size:22px;color:#a0522d;text-align:left;margin:10px 0 2px;border-bottom:2px solid #d2bf90}
 .modal .optgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;min-width:640px}
 .modal input[type=range]{width:150px}
 body.touch .modal label{font-size:20px;padding:9px 0}body.touch .modal select{font-size:19px}body.touch .modal .sec{font-size:23px}
@@ -102,7 +102,7 @@ body.touch .modal input[type=checkbox]{transform:scale(1.5)}body.touch .modal in
 body.paused #stage *{animation-play-state:paused!important}
 body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:running!important}
 #tools{position:absolute;left:928px;top:304px;display:flex;gap:6px}
-.btn{font-family:inherit;font-size:14px;border:none;border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;color:#222;box-shadow:0 2px 0 #999;font-weight:bold}
+.btn{font-family:inherit;font-size:17px;border:none;border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;color:#222;box-shadow:0 2px 0 #999;font-weight:bold}
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:none}
 .btn.red{background:linear-gradient(#ff5a4e,#c3141c);color:#fff;box-shadow:0 3px 0 #6d0a0e}
 .btn.gold{background:linear-gradient(#ffe27a,#d49b1d);color:#3a2500;box-shadow:0 3px 0 #7a5306}
@@ -110,7 +110,7 @@ body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:r
 #banner{position:absolute;left:315px;width:597px;top:250px;text-align:center;pointer-events:none;z-index:5000}
 .bn{display:inline-block;font-family:var(--fd);font-size:92px;color:#fff;letter-spacing:3px;-webkit-text-stroke:3px #3a0a00;text-shadow:0 0 18px currentColor,0 6px 0 #0008;animation:bn 1.25s ease-out forwards;white-space:nowrap}
 @keyframes bn{0%{transform:scale(2.6) rotate(-8deg);opacity:0}14%{transform:scale(.9) rotate(-3deg);opacity:1}22%{transform:scale(1.05) rotate(-3deg)}75%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1.1) translateY(-30px) rotate(-3deg)}}
-.float{position:absolute;z-index:4000;font-family:var(--fd);font-size:26px;color:#ffe14d;-webkit-text-stroke:1px #000;pointer-events:none;animation:fl 1.1s ease-out forwards}
+.float{position:absolute;z-index:4000;font-family:var(--fd);font-size:31px;color:#ffe14d;-webkit-text-stroke:1px #000;pointer-events:none;animation:fl 1.1s ease-out forwards}
 @keyframes fl{0%{transform:translateY(10px);opacity:0}20%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
 /* 대화상자 */
 .overlay{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:7600}
@@ -126,13 +126,13 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 .dtxt b{color:#ffe14d;font-size:26px}
 .dcards{position:absolute;display:flex;gap:6px;align-items:center;justify-content:center}
 .dcards img{height:100%;border-radius:4px;box-shadow:0 2px 4px #0008}
-.modal{background:linear-gradient(#fff8ec,#f3e3c3);border-radius:16px;padding:22px 28px;min-width:360px;max-width:760px;color:#2a1d0c;box-shadow:0 10px 40px #000;text-align:center;border:3px solid #e07aa0;animation:min .25s ease-out}
-.modal h2{font-family:var(--fd);font-size:32px;margin:0 0 10px;color:#c3145c}
+.modal{background:linear-gradient(#fff8ec,#f3e3c3);border-radius:16px;padding:22px 28px;min-width:360px;max-width:960px;color:#2a1d0c;box-shadow:0 10px 40px #000;text-align:center;border:3px solid #e07aa0;animation:min .25s ease-out}
+.modal h2{font-family:var(--fd);font-size:36px;margin:0 0 10px;color:#c3145c}
 .modal .btns{display:flex;gap:14px;justify-content:center;margin-top:16px}
-.modal label{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 0;font-size:16px;border-bottom:1px dashed #d2bf90;text-align:left}
-.modal select{font-family:inherit;font-size:15px}
-.modal .help{text-align:left;font-size:14px;line-height:1.6;max-height:470px;overflow:auto;padding-right:8px}
-.modal .help h3{margin:10px 0 2px;color:#c3145c}
+.modal label{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:7px 0;font-size:19px;border-bottom:1px dashed #d2bf90;text-align:left}
+.modal select{font-family:inherit;font-size:18px}
+.modal .help{text-align:left;font-size:19px;line-height:1.6;max-height:480px;overflow:auto;padding-right:8px}
+.modal .help h3{margin:12px 0 2px;color:#c3145c;font-family:var(--fd);font-size:24px;font-weight:normal}
 /* 화면들 */
 .screen{position:absolute;inset:0;z-index:7000;background:center/100% 100% no-repeat}
 #scTitle .press{position:absolute;left:0;right:0;top:488px;text-align:center;font-family:var(--fd);font-size:56px;letter-spacing:2px;color:#ffe14d;-webkit-text-stroke:9px #c3145c;paint-order:stroke fill;text-shadow:0 5px 0 #6d0a2e,0 8px 14px #0006;animation:blink 1.2s infinite;cursor:pointer}
@@ -142,6 +142,10 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 .mi{font-family:var(--fd);font-size:38px;line-height:1;color:#fff;-webkit-text-stroke:8px #c3145c;paint-order:stroke fill;text-shadow:0 4px 0 #6d0a2e;cursor:pointer;padding:3px 14px 5px;border-radius:14px;transition:transform .15s}
 .mi:hover,.mi.sel{transform:translateX(14px);background:#ffffff70;color:#ffe14d}
 .mi small{display:block;font-family:var(--fd);-webkit-text-stroke:0;font-size:18px;line-height:1.2;color:#6d0a3a;letter-spacing:.5px;margin:3px 0 0 3px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+#scMenu .mrow{display:flex;gap:6px}
+#scMenu .mrow .mi{font-size:34px}
+#byeOv{position:absolute;inset:0;z-index:9000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font-family:var(--fd);text-align:center}
+#byeOv .t{font-size:64px;color:#ffe14d}#byeOv .s{font-size:26px;color:#ddd;line-height:1.5}
 #scMenu .rec{position:absolute;left:640px;top:148px;font-family:var(--fd);font-size:21px;color:#fff;background:linear-gradient(#a0144e,#6d0a2e);padding:4px 16px 5px;border-radius:20px;box-shadow:0 3px 0 #3f061b,0 4px 10px #0004;white-space:nowrap}
 #scMenu .rec b{font-weight:normal;font-size:24px;color:#ffe14d;-webkit-text-stroke:5px #3f061b;paint-order:stroke fill;margin:0 2px}
 #scSel .fr{position:absolute;top:139px;height:362px;width:266px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
@@ -150,7 +154,7 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 #scSel .fr.sel{box-shadow:0 0 0 5px #ffe14d inset,0 0 25px #ffe14d}
 #scSel .fr .nm{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-family:var(--fd);font-size:24px;color:#fff;-webkit-text-stroke:1.5px #245a00}
 #scSel .fr.lock{opacity:.35}
-#scSel .side{position:absolute;left:868px;top:146px;width:398px;color:#fff;font-size:16px;line-height:1.6}
+#scSel .side{position:absolute;left:868px;top:146px;width:398px;color:#fff;font-size:19px;line-height:1.5}
 #scSel .side img{width:360px;border:3px solid #fff;border-radius:6px;display:block;margin-bottom:8px}
 #scSel .side .nm{font-family:var(--fd);font-size:30px;color:#ffe14d}
 #scSel .bar{position:absolute;left:20px;right:20px;top:520px;display:flex;align-items:center;gap:12px}
@@ -161,7 +165,7 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 #scSel .nav{position:absolute;top:530px;right:30px;display:flex;gap:10px}
 #scRes .chr{position:absolute;left:190px;top:0;height:726px}
 #scRes .tbl{position:absolute;left:720px;top:120px;width:516px;height:362px;background:center/100% 100% no-repeat}
-#scRes .detail{position:absolute;left:720px;top:494px;width:516px;background:#fffd;border-radius:10px;padding:8px 14px;box-sizing:border-box;font-size:14px;line-height:1.5;color:#333;max-height:150px;overflow:auto}
+#scRes .detail{position:absolute;left:720px;top:494px;width:516px;background:#fffd;border-radius:10px;padding:8px 14px;box-sizing:border-box;font-size:18px;line-height:1.45;color:#333;max-height:150px;overflow:auto}
 #scRes .detail div{display:flex;justify-content:space-between}
 .tv{position:absolute;font-family:var(--fd);color:#fff;text-align:right;-webkit-text-stroke:1px #800030}
 .dim{position:absolute;background:var(--dc);box-shadow:0 0 5px 3px var(--dc);border-radius:6px}
@@ -205,7 +209,7 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
       <div class="mi" data-m="net">2인 대전 <small>휴대폰 둘이서</small></div>
       <div class="mi" data-m="opt">설정 <small>소리·속도·점당</small></div>
       <div class="mi" data-m="help">규칙 <small>점수와 특수 상황</small></div>
-      <div class="mi" data-m="title">타이틀로</div>
+      <div class="mrow"><div class="mi" data-m="title">타이틀로</div><div class="mi" data-m="exit">게임 종료</div></div>
     </div>
     <div class="rec" id="menuRec"></div>
     <div class="hot" data-mk="move" style="left:224px;top:636px;width:160px;height:68px" title="이동"></div>
@@ -352,7 +356,7 @@ const money=p=>p===0?SAVE.money:NETL()?NET.peerMoney:oppMoney(S.chars[1]);
 function addMoney(p,v){if(p===0)SAVE.money+=v;else SAVE.opp[S.chars[1]]=oppMoney(S.chars[1])+v}
 
 /* =================== 배치 (PSP 480x272 화면을 1280x726으로) =================== */
-const W=72,H=112,FS=.78,HS=1.14,CS0=.68; // HS: 내 손패 배율 (예전 .88에서 20% 키움)
+const W=72,H=112,FS=.92,HS=1.14,CS0=.68,CS1=.6; // FS 바닥패, HS 내 손패, CS0/CS1 내/상대 먹은 패 // HS: 내 손패 배율 (예전 .88에서 20% 키움)
 const COLS=[322,406,490,658,742,826],ROWS=[170,340];
 const SLOT=[...COLS.map(x=>[x,ROWS[0]]),...COLS.map(x=>[x,ROWS[1]])];
 const SLOT_ORDER=[2,8,3,9,1,7,4,10,0,6,5,11];
@@ -379,10 +383,10 @@ function layout(){
   sortedHand().forEach((id,i)=>{const [x,y]=HAND(i);P[id]=[x,y,HS,300+i,false]});
   S.hand[1].forEach((id,i)=>P[id]=[160+i*16,86,.4,300+i,true]);
   for(const p of [0,1]){
-    const y=p===0?558:14,gs=[[],[],[],[]],cs=p===0?CS0:.5,cw=W*cs; // CS0: 내 먹은 패 배율
+    const y=p===0?558:8,gs=[[],[],[],[]],cs=p===0?CS0:CS1,cw=W*cs; // CS0: 내 먹은 패 배율
     S.cap[p].slice().sort((a,b)=>card(a).m-card(b).m).forEach(id=>gs[capGroup(card(id))].push(id));
     const gx=[165,292,470,650],gw=[118,170,172,p?390:255];
-    gs.forEach((ids,gi)=>{const n=ids.length;const step=n>1?Math.min(gi===3?(p?16:19):(p?22:26),(gw[gi]-cw)/(n-1)):0;ids.forEach((id,k)=>P[id]=[gx[gi]+k*step,y,cs,200+k,false])});
+    gs.forEach((ids,gi)=>{const n=ids.length;const step=n>1?Math.min(gi===3?(p?18:19):(p?24:26),(gw[gi]-cw)/(n-1)):0;ids.forEach((id,k)=>P[id]=[gx[gi]+k*step,y,cs,200+k,false])});
   }
   for(const id in S.over)P[id]=[S.over[id][0],S.over[id][1],FS,900,false];
   CARDS.forEach(c=>{const e=EL[c.id],p=P[c.id];
@@ -490,7 +494,7 @@ function dlg(img,w,h,parts,hots,opts={}){
 }
 const inBox=(x,y,w,h,html,cls='dtxt')=>`<div class="${cls}" style="left:${x*DD}px;top:${y*DD}px;width:${w*DD}px;height:${h*DD}px">${html}</div>`;
 const OK=['Enter',' ','o','O'],NO=['Escape','Backspace','x','X'];
-const askGo=(sc,n)=>dlg('dlg_go',176,122,inBox(19,54,138,40,`<div><b>${sc}점</b> 났습니다!</div><div style="font-size:16px">고 하면 ${n+1}고 · 지면 고박</div>`),
+const askGo=(sc,n)=>dlg('dlg_go',176,122,inBox(19,54,138,40,`<div><b>${sc}점</b> 났습니다!</div><div style="font-size:19px">고 하면 ${n+1}고 · 지면 고박</div>`),
   [[24,98,54,18,false,'스톱',NO],[102,98,42,18,true,'고',OK]]);
 const askShake=ids=>dlg('dlg_shake',176,122,inBox(40,53,96,42,ids.map(id=>`<img src="${cimg(id)}">`).join(''),'dcards'),
   [[25,98,62,18,false,'아니오',NO],[104,98,42,18,true,'예',OK]]);
@@ -853,7 +857,7 @@ $('#scSel').style.backgroundImage=`url(${A}ui/charsel.png)`;
 $('#scTitle').onclick=()=>{initAudio();if(TOUCH)goFull();SFX.click();showMenu()};
 function showMenu(){show('scMenu');BGM.play('bgm_menu');$('#menuRec').innerHTML=`보유 <b>${won(SAVE.money)}</b> · ${SAVE.win}승 ${SAVE.lose}패 ${SAVE.draw}무`}
 document.querySelectorAll('.mi').forEach(e=>e.onclick=()=>{SFX.click();const m=e.dataset.m;
-  if(m==='play'){SEL.net=false;showSelect(0)}else if(m==='net'){if(location.protocol==='file:'){modal('<h2>2인 대전</h2><div>웹 주소(GitHub 또는 serve.py)로 연 게임에서만 할 수 있습니다.</div>',[{label:'확인',value:1}],{onMount:ov=>ov.style.zIndex=7700});return}SEL.net=true;showSelect(0)}else if(m==='opt')openOpt();else if(m==='help')openHelp();else{show('scTitle');BGM.stop()}});
+  if(m==='play'){SEL.net=false;showSelect(0)}else if(m==='net'){if(location.protocol==='file:'){modal('<h2>2인 대전</h2><div>웹 주소(GitHub 또는 serve.py)로 연 게임에서만 할 수 있습니다.</div>',[{label:'확인',value:1}],{onMount:ov=>ov.style.zIndex=7700});return}SEL.net=true;showSelect(0)}else if(m==='exit')exitApp();else if(m==='opt')openOpt();else if(m==='help')openHelp();else{show('scTitle');BGM.stop()}});
 let MSEL=0;const MIS=[...document.querySelectorAll('.mi')];
 function menuMark(){MIS.forEach((e,i)=>e.classList.toggle('sel',i===MSEL))}menuMark();
 MIS.forEach((e,i)=>e.addEventListener('pointerenter',()=>{MSEL=i;menuMark()}));
@@ -1181,6 +1185,18 @@ function openHelp(z){return modal(`<h2>맞고 규칙</h2><div class="help">
 <h3>배수</h3>1고 +1, 2고 +2, 3고부터 ×2씩 · 피박·광박·멍따·고박 각 ×2 · 나가리 다음 판 ×2
 <h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.
 <h3>게임 중 버튼</h3>오른쪽 위 상대 그림: 일시 정지 · 🔊 소리 · ⚙ 설정 · 📜 규칙 · 🚪 나가기. P 키로도 일시 정지.</div>`,[{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z}})}
+
+// 게임 종료: 웹 앱은 스스로 창을 닫을 수 없는 경우가 많음 → 시도해 보고, 안 되면 종료 화면을 띄우고 소리를 모두 멈춤
+async function exitApp(){
+  const y=await modal('<h2>게임을 끝낼까요?</h2><div>돈과 전적은 저장되어 있습니다.</div>',[{label:'종료',cls:'red',value:1},{label:'취소',value:0}]);
+  if(!y)return;
+  BGM.stop();try{if(VOICE_EL)VOICE_EL.pause()}catch(e){}if(AC)AC.suspend();saveGame();saveOpt();
+  try{window.close()}catch(e){}
+  setTimeout(()=>{let o=$('#byeOv');if(!o){o=document.createElement('div');o.id='byeOv';
+      o.innerHTML='<div class="t">수고하셨습니다!</div><div class="s">이제 앱을 닫으셔도 됩니다.<br>(휴대폰의 홈 버튼이나 최근 앱 화면에서 닫기)</div><button class="btn big">다시 하기</button>';
+      $('#stage').appendChild(o);o.querySelector('button').onclick=()=>{o.style.display='none';if(AC)AC.resume();showMenu()}}
+    o.style.display='flex'},250);
+}
 
 /* =================== 화면 맞춤 / 시작 =================== */
 function fit(){
