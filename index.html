@@ -276,7 +276,14 @@ CARDS.forEach(c=>{const i=new Image();i.src=cimg(c.id)});
 const VDUR={"vof_1GoF1":2.1,"vof_2GoF1":2.0,"vof_3GoF1":1.59,"vof_4GoF1":2.41,"vof_5GoF1":1.26,"vof_6GoF1":1.88,"vof_7GoF1":2.47,"vof_8GoF1":2.09,"vof_9GoF1":2.26,"vof_AllObtainF1":0.76,"vof_BbuckF1":2.07,"vof_CheongDanF1":1.66,"vof_ChoDanF1":0.71,"vof_ChongTongF1":2.17,"vof_FiveKwangF1":1.27,"vof_GodoriF1":1.42,"vof_HongDanF1":0.83,"vof_MainGameBonusCar":0.4,"vof_MainGameKiss":0.54,"vof_ManyMoreF1":1.58,"vof_missionclear":1.66,"vof_OnePiF1":0.62,"vof_ShakeF1":1.41,"vof_StopF1":0.71,"vof_TtaDakF1":0.56,"vof_TwoPiF1":2.21,"vom_1GoM1":2.1,"vom_2GoM1":1.78,"vom_3GoM1":2.53,"vom_4GoM1":1.69,"vom_5GoM1":0.63,"vom_6GoM1":1.22,"vom_7GoM1":0.68,"vom_8GoM1":2.39,"vom_9GoM1":0.72,"vom_AllObtainM1":1.59,"vom_BbuckM1":0.49,"vom_CheongDanM1":1.05,"vom_ChoDanM1":1.12,"vom_ChongTongF1":2.17,"vom_FiveKwangM1":2.4,"vom_GodoriM1":0.54,"vom_HongDanM1":0.72,"vom_MainGameBonusCar":0.65,"vom_MainGamekissM1.w":0.29,"vom_ManyMoreM1":1.16,"vom_missionclearM1.w":0.89,"vom_OnePiM1":0.89,"vom_ShakeF1":1.41,"vom_StopM1":0.65,"vom_TtaDakM1":0.32,"vom_TwoPiM1":0.55}; // 음성 길이(초): 글자 표시 시간을 음성에 맞추는 데 사용
 let VOICE_EL=null;
 const SND={
-  play(path,vol=1){if(!OPT.sound)return null;try{const a=new Audio(path);a.volume=vol;const r=a.play();if(r&&r.catch)r.catch(()=>{});return a}catch(e){return null}},
+  // 파일마다 Audio 요소를 만들어 두고 다시 씀(같은 소리가 겹치면 최대 3개).
+  // 예전처럼 재생할 때마다 new Audio를 만들면 휴대폰에서 재생기가 계속 쌓여 판을 거듭할수록 느려짐
+  pool:{},
+  play(path,vol=1){if(!OPT.sound)return null;try{
+    const list=this.pool[path]||(this.pool[path]=[]);
+    let a=list.find(x=>x.paused||x.ended);
+    if(!a){if(list.length<3){a=new Audio(path);a.preload='auto';list.push(a)}else{a=list[0];a.pause()}}
+    try{a.currentTime=0}catch(e){}a.volume=vol;const r=a.play();if(r&&r.catch)r.catch(()=>{});return a}catch(e){return null}},
   sfx(n,vol=.9){return this.play(`${A}sfx/${n}.mp3`,vol)},
 };
 const VMAP={Kiss:['vof_MainGameKiss','vom_MainGamekissM1'],BonusCar:['vof_MainGameBonusCar','vom_MainGameBonusCar'],ChongTong:['vof_ChongTongF1','vom_ChongTongF1'],Shake:['vof_ShakeF1','vom_ShakeF1']};
@@ -322,7 +329,7 @@ const realSleep=ms=>new Promise(r=>setTimeout(r,ms)).then(waitPause);
 function holdFor(dur,base=850){const v=dur*1000+120;return Math.max(base/OPT.speed,Math.min(v,OPT.speed>1.4?950:2200))}
 
 /* =================== 상태 =================== */
-const S={deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],go:[0,0],lastGo:[0,0],turn:0,leader:0,nagari:1,wait:null,running:false,lastScore:[0,0],chars:[11,12],log:[],gen:0};
+const S={deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],go:[0,0],lastGo:[0,0],turn:0,leader:0,nagari:1,wait:null,running:false,lastScore:[0,0],chars:[11,12],log:[],gen:0};
 const NAMES=()=>['나 ('+CH(S.chars[0]).name+')',CH(S.chars[1]).name];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/OPT.speed)).then(waitPause);
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
@@ -332,12 +339,12 @@ const money=p=>p===0?SAVE.money:NETL()?NET.peerMoney:oppMoney(S.chars[1]);
 function addMoney(p,v){if(p===0)SAVE.money+=v;else SAVE.opp[S.chars[1]]=oppMoney(S.chars[1])+v}
 
 /* =================== 배치 (PSP 480x272 화면을 1280x726으로) =================== */
-const W=72,H=112,FS=.78,HS=1.06,CS0=.62; // HS: 내 손패 배율 (예전 .88에서 20% 키움)
+const W=72,H=112,FS=.78,HS=1.14,CS0=.68; // HS: 내 손패 배율 (예전 .88에서 20% 키움)
 const COLS=[322,406,490,658,742,826],ROWS=[170,340];
 const SLOT=[...COLS.map(x=>[x,ROWS[0]]),...COLS.map(x=>[x,ROWS[1]])];
 const SLOT_ORDER=[2,8,3,9,1,7,4,10,0,6,5,11];
 const DECK=[580,255],FLIP=[610,228];
-const HAND=i=>[921+(i%5)*69.5,i<5?486:606]; // 5장씩 두 줄, 살짝 겹쳐 놓음
+const HAND=i=>[914+(i%5)*70.5,i<5?478:598]; // 5장씩 두 줄, 살짝 겹쳐 놓음
 const EL={};
 function buildCards(){
   const tb=$('#table');tb.innerHTML='';
@@ -349,7 +356,7 @@ function buildCards(){
 }
 function slotOf(m){if(S.slot[m]!=null)return S.slot[m];const used=new Set(Object.values(S.slot));const s=SLOT_ORDER.find(i=>!used.has(i));S.slot[m]=s;return s}
 function cleanSlots(){for(const m in S.slot)if(!S.field.some(x=>card(x).m==m))delete S.slot[m]}
-const capGroup=c=>c.type==='gwang'?0:c.type==='yeol'?1:c.type==='tti'?2:3;
+const capGroup=c=>c.type==='gwang'?0:c.guk&&S.gukMode&&S.gukMode[S.cap[0].includes(c.id)?0:1]==='pi'?3:c.type==='yeol'?1:c.type==='tti'?2:3;
 const sortedHand=()=>S.hand[0].slice().sort((a,b)=>card(a).m-card(b).m||a-b);
 function layout(){
   const P={};
@@ -421,8 +428,8 @@ function calc(p){
   const hong=tt.filter(c=>c.tti==='hong').length===3,cheong=tt.filter(c=>c.tti==='cheong').length===3,cho=tt.filter(c=>c.tti==='cho').length===3;
   const dP=(nT>=5?nT-4:0)+(hong?3:0)+(cheong?3:0)+(cho?3:0);
   const godori=cs.filter(c=>c.godori).length===3;
-  const hasGuk=cs.some(c=>c.guk);let best=null;
-  for(const gukPi of (hasGuk?[false,true]:[false])){
+  const hasGuk=cs.some(c=>c.guk),gm=S.gukMode&&S.gukMode[p];let best=null;
+  for(const gukPi of (!hasGuk?[false]:gm==='pi'?[true]:gm==='yeol'?[false]:[false,true])){
     const nY=cs.filter(c=>c.type==='yeol'&&!(c.guk&&gukPi)).length;
     const nP=cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(gukPi?2:0);
     const yP=(nY>=5?nY-4:0)+(godori?5:0),pP=nP>=10?nP-9:0;
@@ -431,7 +438,7 @@ function calc(p){
   }
   return best;
 }
-function piMax(p){const cs=S.cap[p].map(card);return cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(cs.some(c=>c.guk)?2:0)}
+function piMax(p){const cs=S.cap[p].map(card);return cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(cs.some(c=>c.guk)&&(!S.gukMode||S.gukMode[p]!=='yeol')?2:0)}
 function comboTags(r){const t=[];if(r.gP)t.push(r.nG===5?'오광':r.nG===4?'사광':r.hasBi?'비삼광':'삼광');if(r.godori)t.push('고도리');if(r.hong)t.push('홍단');if(r.cheong)t.push('청단');if(r.cho)t.push('초단');return t}
 
 /* =================== 패널 =================== */
@@ -648,6 +655,7 @@ async function doTurn(p,hid){
     await sleep(200);
     for(const x of take){rm(S.field,x);S.cap[p].push(x);delete S.puk[card(x).m]}
     cleanSlots();layout();SFX.gather();await sleep(460);
+    if(take.some(x=>card(x).guk))await decideGuk(p);
   }
   if(S.field.length===0&&S.deck.length>0&&take.length){steal++;shakeScreen();await ev(p,'싹쓸이!','#5fffa0','AllObtain',()=>SFX.good())}
   if(steal)await stealPi(p,steal);
@@ -657,6 +665,17 @@ async function doTurn(p,hid){
   for(const t of nc){const v=VK[t]||[null,()=>SFX.good()];await ev(p,t+'!','#ffe14d',v[0],v[1])}
   layout();return 'ok';
 }
+// 국진(9월 열끗): 먹은 사람이 쌍피로 쓸지 열끗으로 쓸지 고름
+const askGuk=()=>modal(`<h2>국진 (9월 열끗)</h2><div style="display:flex;gap:14px;align-items:center;justify-content:center"><img src="${cimg(CARDS.find(c=>c.guk).id)}" style="height:120px"><div class="help">쌍피(피 2장)로 쓸까요,<br>열끗으로 쓸까요?</div></div>`,
+  [{label:'쌍피로',cls:'red',value:'pi'},{label:'열끗으로',value:'yeol'}],{onMount:ov=>ov.style.zIndex=7700});
+async function decideGuk(p){
+  let v;
+  if(p===0)v=await askGuk();
+  else if(NETH())v=await netAsk('guk',{});
+  else{const t=m=>{S.gukMode[p]=m;const r=calc(p);return r.total*100+r.nP};v=t('pi')>=t('yeol')?'pi':'yeol'}
+  S.gukMode[p]=v==='yeol'?'yeol':'pi';layout();renderPanels();
+  floatText(S.gukMode[p]==='pi'?'국진 → 쌍피':'국진 → 열끗',560,p?60:600,'#ffe14d');await sleep(500);
+}
 const canPlay=p=>S.hand[p].length>0||(S.bombTok[p]>0&&S.deck.length>0);
 
 async function vsSplash(){
@@ -665,7 +684,7 @@ async function vsSplash(){
   $('#stage').appendChild(d);SFX.start();await sleep(1700);d.remove();
 }
 function resetTable(){
-  Object.assign(S,{deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],go:[0,0],lastGo:[0,0],lastScore:[0,0],log:[]});
+  Object.assign(S,{deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],go:[0,0],lastGo:[0,0],lastScore:[0,0],log:[]});
   logMsg('새 판 시작');layout();
   const opp=S.chars[1];$('#stage').style.backgroundImage=`url(${A}skins/${opp}.png)`;{const m=$('#mat');m.style.backgroundImage=`url(${A}skins/${opp}.png)`;m.style.display='block'}
   $('#poster').src=`${A}poster/${opp}.png`;$('#av0').src=`${A}chars/${S.chars[0]}.png`;$('#av1').src=`${A}chars/${opp}.png`;
@@ -911,10 +930,10 @@ function netWarn(on){let w=$('#netWarn');if(!w){w=document.createElement('div');
 function netAsk(kind,data){return new Promise(res=>{NET.ans=res;tx({t:'ask',kind,...data})})}
 function snapState(){const c=a=>a.slice();
   return {t:'st',deck:c(S.deck),field:c(S.field),hand:[c(S.hand[0]),c(S.hand[1])],cap:[c(S.cap[0]),c(S.cap[1])],over:{...S.over},slot:{...S.slot},puk:{...S.puk},
-    pukCnt:c(S.pukCnt),shake:c(S.shake),bombTok:c(S.bombTok),owe:c(S.owe||[0,0]),go:c(S.go),nagari:S.nagari,turn:S.turn,running:S.running}}
+    pukCnt:c(S.pukCnt),shake:c(S.shake),bombTok:c(S.bombTok),owe:c(S.owe||[0,0]),guk:c(S.gukMode||[null,null]),go:c(S.go),nagari:S.nagari,turn:S.turn,running:S.running}}
 function applyState(m){
   const f=a=>[a[1],a[0]];
-  Object.assign(S,{deck:m.deck,field:m.field,hand:f(m.hand),cap:f(m.cap),over:m.over,slot:m.slot,pukCnt:f(m.pukCnt),shake:f(m.shake),bombTok:f(m.bombTok),owe:f(m.owe||[0,0]),go:f(m.go),nagari:m.nagari,turn:1-m.turn,running:m.running});
+  Object.assign(S,{deck:m.deck,field:m.field,hand:f(m.hand),cap:f(m.cap),over:m.over,slot:m.slot,pukCnt:f(m.pukCnt),shake:f(m.shake),bombTok:f(m.bombTok),owe:f(m.owe||[0,0]),gukMode:f(m.guk||[null,null]),go:f(m.go),nagari:m.nagari,turn:1-m.turn,running:m.running});
   S.puk={};for(const k in m.puk)S.puk[k]=1-m.puk[k];
   layout();
   if(!S.wait&&S.running)setMsg(S.turn===1?CH(S.chars[1]).name+' 차례...':'');
@@ -967,6 +986,7 @@ async function netAnswer(m){
   else if(m.kind==='shake')v=await askShake(m.ids);
   else if(m.kind==='choose')v=await chooseDlg(m.ids);
   else if(m.kind==='go')v=await askGo(m.sc,m.n);
+  else if(m.kind==='guk')v=await askGuk();
   if(NET)tx({t:'ans',v});
 }
 async function netResult(m){
@@ -1099,7 +1119,7 @@ function openHelp(){return modal(`<h2>맞고 규칙</h2><div class="help">
 <h3>조작</h3>패 클릭 또는 숫자키 1~0 (오른쪽 아래 칸 번호). 대화상자는 ○ = Enter, □/✕ = Esc. 캐릭터 선택은 방향키.
 <h3>진행</h3>각자 10장, 바닥 8장. 손패 1장을 내고 더미에서 1장을 뒤집어 같은 월의 패를 가져옵니다. 먼저 <b>7점</b>을 내면 <b>고</b> 또는 <b>스톱</b>.
 <h3>점수</h3>• 광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점<br>• 열끗 5장 1점부터 +1 · <b>고도리</b> 5점<br>• 띠 5장 1점부터 +1 · <b>홍단/청단/초단</b> 각 3점<br>• 피 10장 1점부터 +1 (쌍피 2, 쓰리피 3, 국진은 유리하게 자동 계산)
-<h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
+<h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>국진</b>(9월 열끗): 먹을 때 쌍피로 쓸지 열끗으로 쓸지 고름<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
 <h3>배수</h3>1고 +1, 2고 +2, 3고부터 ×2씩 · 피박·광박·멍따·고박 각 ×2 · 나가리 다음 판 ×2
 <h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.</div>`,[{label:'닫기',cls:'gold',value:1}])}
 
