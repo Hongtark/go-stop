@@ -138,11 +138,12 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 #scTitle .press{position:absolute;left:0;right:0;top:488px;text-align:center;font-family:var(--fd);font-size:56px;letter-spacing:2px;color:#ffe14d;-webkit-text-stroke:9px #c3145c;paint-order:stroke fill;text-shadow:0 5px 0 #6d0a2e,0 8px 14px #0006;animation:blink 1.2s infinite;cursor:pointer}
 #scTitle .press small{display:block;font-size:30px;color:#fff;-webkit-text-stroke:7px #1f4fc3;text-shadow:0 4px 0 #0d2a70;margin-top:4px}
 @keyframes blink{50%{opacity:.25}}
-#scMenu .items{position:absolute;left:628px;top:150px;display:flex;flex-direction:column;gap:2px}
-.mi{font-family:var(--fd);font-size:44px;line-height:1.05;color:#fff;-webkit-text-stroke:8px #c3145c;paint-order:stroke fill;text-shadow:0 4px 0 #6d0a2e;cursor:pointer;padding:4px 18px 6px;border-radius:14px;transition:transform .15s}
+#scMenu .items{position:absolute;left:630px;top:196px;display:flex;flex-direction:column;gap:8px}
+.mi{font-family:var(--fd);font-size:38px;line-height:1;color:#fff;-webkit-text-stroke:8px #c3145c;paint-order:stroke fill;text-shadow:0 4px 0 #6d0a2e;cursor:pointer;padding:3px 14px 5px;border-radius:14px;transition:transform .15s}
 .mi:hover,.mi.sel{transform:translateX(14px);background:#ffffff70;color:#ffe14d}
-.mi small{display:block;font-family:var(--fd);-webkit-text-stroke:0;text-shadow:none;font-size:19px;color:#8a1048;margin:0 0 0 4px}
-#scMenu .rec{position:absolute;left:646px;top:112px;font-family:var(--fd);font-size:20px;color:#8a1048}
+.mi small{display:block;font-family:var(--fd);-webkit-text-stroke:0;font-size:18px;line-height:1.2;color:#6d0a3a;letter-spacing:.5px;margin:3px 0 0 3px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+#scMenu .rec{position:absolute;left:640px;top:148px;font-family:var(--fd);font-size:21px;color:#fff;background:linear-gradient(#a0144e,#6d0a2e);padding:4px 16px 5px;border-radius:20px;box-shadow:0 3px 0 #3f061b,0 4px 10px #0004;white-space:nowrap}
+#scMenu .rec b{font-weight:normal;font-size:24px;color:#ffe14d;-webkit-text-stroke:5px #3f061b;paint-order:stroke fill;margin:0 2px}
 #scSel .fr{position:absolute;top:139px;height:362px;width:266px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
 #scSel .fr img{width:250px;filter:drop-shadow(0 4px 4px #0006)}
 #scSel .fr:hover img,#scSel .fr.sel img{transform:scale(1.08)}
@@ -850,7 +851,7 @@ $('#scTitle').style.backgroundImage=`url(${A}ui/title.png)`;
 $('#scMenu').style.backgroundImage=`url(${A}ui/menu.png)`;
 $('#scSel').style.backgroundImage=`url(${A}ui/charsel.png)`;
 $('#scTitle').onclick=()=>{initAudio();if(TOUCH)goFull();SFX.click();showMenu()};
-function showMenu(){show('scMenu');BGM.play('bgm_menu');$('#menuRec').textContent=`보유 ${won(SAVE.money)} · ${SAVE.win}승 ${SAVE.lose}패 ${SAVE.draw}무`}
+function showMenu(){show('scMenu');BGM.play('bgm_menu');$('#menuRec').innerHTML=`보유 <b>${won(SAVE.money)}</b> · ${SAVE.win}승 ${SAVE.lose}패 ${SAVE.draw}무`}
 document.querySelectorAll('.mi').forEach(e=>e.onclick=()=>{SFX.click();const m=e.dataset.m;
   if(m==='play'){SEL.net=false;showSelect(0)}else if(m==='net'){if(location.protocol==='file:'){modal('<h2>2인 대전</h2><div>웹 주소(GitHub 또는 serve.py)로 연 게임에서만 할 수 있습니다.</div>',[{label:'확인',value:1}],{onMount:ov=>ov.style.zIndex=7700});return}SEL.net=true;showSelect(0)}else if(m==='opt')openOpt();else if(m==='help')openHelp();else{show('scTitle');BGM.stop()}});
 let MSEL=0;const MIS=[...document.querySelectorAll('.mi')];
