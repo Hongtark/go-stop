@@ -21,7 +21,8 @@ img{-webkit-user-drag:none;user-select:none}
 #stage.shake{animation:shake .45s}
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-9px 4px}40%{translate:8px -5px}60%{translate:-6px 3px}80%{translate:4px -2px}}
 .abs{position:absolute}
-#table{position:absolute;inset:0}
+#table{position:absolute;inset:0;pointer-events:none}
+#table .card{pointer-events:auto}
 .card{position:absolute;left:0;top:0;width:72px;height:112px;transform-origin:0 0;perspective:700px;transition:transform .42s cubic-bezier(.2,.8,.25,1)}
 .card .inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s ease}
 .card.down .inner{transform:rotateY(180deg)}
@@ -42,7 +43,8 @@ body.nofx .card .face,body.nofx .card .back{box-shadow:1px 2px 4px rgba(0,0,0,.4
 @media (hover:hover){.card.playable:hover .inner{transform:translateY(-14px) scale(1.06)}}
 .card.sel .inner{transform:translateY(-24px) scale(1.1)!important}
 .card.sel .face{box-shadow:var(--edge),0 0 0 3px #4df,0 0 16px #4df,6px 22px 14px rgba(0,0,0,.3)}
-.card.canmatch .face::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 3px #ffe14d}
+.card.canmatch .face::after{content:"";position:absolute;inset:-1px;border-radius:5px;box-shadow:inset 0 0 0 2px #003a4d,inset 0 0 0 6px #00e5ff,inset 0 0 14px 6px #00e5ffaa;animation:canpulse 1.1s ease-in-out infinite}
+@keyframes canpulse{50%{box-shadow:inset 0 0 0 2px #003a4d,inset 0 0 0 6px #7ff4ff,inset 0 0 18px 9px #7ff4ffcc}}
 .card.hint .face{box-shadow:var(--edge),0 0 0 3px #ffe14d,0 0 18px 5px #ffcf00}
 .card.deckpick{cursor:pointer}.card.deckpick .back{box-shadow:var(--edge),0 0 0 3px #7ef,0 0 20px #4df}
 .card.slam .inner{animation:slam .28s ease-out}
@@ -111,7 +113,7 @@ body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:r
 .float{position:absolute;z-index:4000;font-family:var(--fd);font-size:26px;color:#ffe14d;-webkit-text-stroke:1px #000;pointer-events:none;animation:fl 1.1s ease-out forwards}
 @keyframes fl{0%{transform:translateY(10px);opacity:0}20%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
 /* 대화상자 */
-.overlay{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:6000}
+.overlay{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:7600}
 .dlg{position:relative;background:center/100% 100% no-repeat;image-rendering:auto;animation:min .22s ease-out;filter:drop-shadow(0 8px 20px #000a)}
 @keyframes min{from{transform:scale(.6);opacity:0}}
 .hot{position:absolute;cursor:pointer;border-radius:10px;transition:background .15s,box-shadow .15s}
@@ -133,13 +135,14 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
 .modal .help h3{margin:10px 0 2px;color:#c3145c}
 /* 화면들 */
 .screen{position:absolute;inset:0;z-index:7000;background:center/100% 100% no-repeat}
-#scTitle .press{position:absolute;left:0;right:0;top:500px;text-align:center;font-family:var(--fd);font-size:36px;color:#fff;-webkit-text-stroke:2px #1f4fc3;animation:blink 1.2s infinite;cursor:pointer}
+#scTitle .press{position:absolute;left:0;right:0;top:488px;text-align:center;font-family:var(--fd);font-size:56px;letter-spacing:2px;color:#ffe14d;-webkit-text-stroke:9px #c3145c;paint-order:stroke fill;text-shadow:0 5px 0 #6d0a2e,0 8px 14px #0006;animation:blink 1.2s infinite;cursor:pointer}
+#scTitle .press small{display:block;font-size:30px;color:#fff;-webkit-text-stroke:7px #1f4fc3;text-shadow:0 4px 0 #0d2a70;margin-top:4px}
 @keyframes blink{50%{opacity:.25}}
-#scMenu .items{position:absolute;left:640px;top:200px;display:flex;flex-direction:column;gap:16px}
-.mi{font-family:var(--fd);font-size:34px;color:#fff;-webkit-text-stroke:2px #b01050;cursor:pointer;padding:4px 18px;border-radius:12px;transition:transform .15s}
-.mi:hover,.mi.sel{transform:translateX(14px);background:#fff6;color:#ffe14d}
-.mi small{font-family:var(--fb);-webkit-text-stroke:0;font-size:15px;color:#7a1040;margin-left:10px}
-#scMenu .rec{position:absolute;left:660px;top:450px;font-size:15px;color:#7a1040;font-weight:bold}
+#scMenu .items{position:absolute;left:628px;top:150px;display:flex;flex-direction:column;gap:2px}
+.mi{font-family:var(--fd);font-size:44px;line-height:1.05;color:#fff;-webkit-text-stroke:8px #c3145c;paint-order:stroke fill;text-shadow:0 4px 0 #6d0a2e;cursor:pointer;padding:4px 18px 6px;border-radius:14px;transition:transform .15s}
+.mi:hover,.mi.sel{transform:translateX(14px);background:#ffffff70;color:#ffe14d}
+.mi small{display:block;font-family:var(--fd);-webkit-text-stroke:0;text-shadow:none;font-size:19px;color:#8a1048;margin:0 0 0 4px}
+#scMenu .rec{position:absolute;left:646px;top:112px;font-family:var(--fd);font-size:20px;color:#8a1048}
 #scSel .fr{position:absolute;top:139px;height:362px;width:266px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
 #scSel .fr img{width:250px;filter:drop-shadow(0 4px 4px #0006)}
 #scSel .fr:hover img,#scSel .fr.sel img{transform:scale(1.08)}
@@ -194,7 +197,7 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
     <div id="table"></div>
     <div id="banner"></div>
   </div>
-  <div class="screen" id="scTitle"><div class="press">PRESS START · 클릭하세요</div></div>
+  <div class="screen" id="scTitle"><div class="press">PRESS START<small>화면을 누르세요</small></div></div>
   <div class="screen" id="scMenu" style="display:none">
     <div class="items">
       <div class="mi" data-m="play">1인 대전 <small>캐릭터를 골라 맞고 한 판</small></div>
@@ -1176,7 +1179,7 @@ function openHelp(z){return modal(`<h2>맞고 규칙</h2><div class="help">
 <h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>국진</b>(9월 열끗): 먹을 때 쌍피로 쓸지 열끗으로 쓸지 고름<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
 <h3>배수</h3>1고 +1, 2고 +2, 3고부터 ×2씩 · 피박·광박·멍따·고박 각 ×2 · 나가리 다음 판 ×2
 <h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.
-<h3>게임 중 버튼</h3>오른쪽 위 상대 그림: 일시 정지(계속·소리·설정·규칙·홈으로) · 🔊 소리 · ⚙ 설정 · 📜 규칙 · 🚪 나가기. P 키로도 일시 정지.</div>`,[{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z}})}
+<h3>게임 중 버튼</h3>오른쪽 위 상대 그림: 일시 정지 · 🔊 소리 · ⚙ 설정 · 📜 규칙 · 🚪 나가기. P 키로도 일시 정지.</div>`,[{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z}})}
 
 /* =================== 화면 맞춤 / 시작 =================== */
 function fit(){
@@ -1192,9 +1195,8 @@ function goFull(){const d=document.documentElement;if(document.fullscreenElement
   d.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}
 if(TOUCH){$('#bFull').style.display='';['bSound','bOpt','bHelp','bQuit'].forEach(id=>{const b=$('#'+id);b.textContent=b.textContent.split(' ')[0]})}
 {const ov=document.createElement('div');ov.id='pauseOv';
-  ov.innerHTML=`<div class="pt">일시 정지</div><div class="ps">빈 곳을 눌러도 계속합니다</div>
-  <div class="pbtns"><button class="btn gold" data-p="go">▶ 계속하기</button><button class="btn" data-p="snd">🔊 소리</button><button class="btn" data-p="opt">⚙ 설정</button>
-  <button class="btn" data-p="help">📜 규칙</button><button class="btn red" data-p="home">🏠 홈으로</button></div>`;$('#stage').appendChild(ov);
+  ov.innerHTML=`<div class="pt">일시 정지</div><div class="ps">화면을 누르면 계속합니다</div>
+`;$('#stage').appendChild(ov);
   ov.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();SFX.click();const k=b.dataset.p;
     if(k==='go')setPause(false);
     else if(k==='snd')await openSound(8100);else if(k==='opt')await openOpt(8100);else if(k==='help')await openHelp(8100);
@@ -1208,7 +1210,7 @@ function setPause(on,remote){
     const q=RESUME;RESUME=[];q.forEach(f=>f())}
 }
 $('#poster').addEventListener('click',e=>{e.stopPropagation();SFX.click();setPause(true)});
-$('#pauseOv').addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='pauseOv'||e.target.classList.contains('pt')||e.target.classList.contains('ps'))setPause(false)});
+$('#pauseOv').addEventListener('click',e=>{e.stopPropagation();setPause(false)});
 document.addEventListener('keydown',e=>{if(document.querySelector('.overlay .modal')&&PAUSED)return;if(e.key==='p'||e.key==='P'){if(PAUSED)setPause(false);else setPause(true)}else if(PAUSED){e.stopImmediatePropagation();e.preventDefault();if(OK.includes(e.key))setPause(false)}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inGame())setPause(true)});
 $('#bFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else goFull()};
