@@ -383,7 +383,7 @@ const realSleep=ms=>new Promise(r=>setTimeout(r,ms)).then(waitPause);
 function holdFor(dur,base=850){const v=dur*1000+120;return Math.max(base/OPT.speed,Math.min(v,OPT.speed>1.4?950:2200))}
 
 /* =================== 상태 =================== */
-const S={deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],go:[0,0],lastGo:[0,0],turn:0,leader:0,nagari:1,wait:null,running:false,lastScore:[0,0],chars:[11,12],log:[],gen:0};
+const S={deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],gukNo:[0,0],go:[0,0],lastGo:[0,0],turn:0,leader:0,nagari:1,wait:null,running:false,lastScore:[0,0],chars:[11,12],log:[],gen:0};
 const NAMES=()=>['나 ('+CH(S.chars[0]).name+')',CH(S.chars[1]).name];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/OPT.speed)).then(waitPause);
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
@@ -451,7 +451,7 @@ function haptic(pat){
   let t=0;pat.forEach((ms,k)=>{if(k%2===0){const n=ms>=60?2:1;for(let j=0;j<n;j++)setTimeout(iosTick,t+j*45)}t+=ms})
 }
 function slam(id,strong){
-  haptic(strong?[70]:[25]);
+  if(strong&&S.turn===0)haptic([70]);
   const e=EL[id];e.classList.remove('slam');void e.offsetWidth;e.classList.add('slam');
   const p=POS[id];if(!p)return;
   const cx=p[0]+W*p[2]/2,cy=p[1]+H*p[2]/2,st=$('#stage');
@@ -524,7 +524,6 @@ async function grabFx(ids){
   ids.forEach((id,i)=>{const e=EL[id],k=i-(ids.length-1)/2;e.classList.remove('fly');e.classList.add('grab');e.style.zIndex=5000+i;delete POS[id];
     e.style.transition=`transform ${(.22/sp).toFixed(2)}s cubic-bezier(.3,1.4,.5,1)`;
     e.style.transform=`translate(${cx-W*GS/2+k*22}px,${cy-H*GS/2-10+Math.abs(k)*4}px) scale(${GS}) rotate(${(k*7).toFixed(1)}deg)`});
-  haptic([45,70,45]);
   hitBurst(cx,cy-10,1.2);
   await realSleep(380/sp);
   ids.forEach(id=>{const e=EL[id];e.classList.remove('grab');e.style.transition='';});
@@ -553,7 +552,7 @@ function calc(p){
   const dP=(nT>=5?nT-4:0)+(hong?3:0)+(cheong?3:0)+(cho?3:0);
   const godori=cs.filter(c=>c.godori).length===3;
   const hasGuk=cs.some(c=>c.guk),gm=S.gukMode&&S.gukMode[p];let best=null;
-  for(const gukPi of (!hasGuk?[false]:gm==='pi'?[true]:gm==='yeol'?[false]:[false,true])){
+  for(const gukPi of [hasGuk&&gm==='pi']){
     const nY=cs.filter(c=>c.type==='yeol'&&!(c.guk&&gukPi)).length;
     const nP=cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(gukPi?2:0);
     const yP=(nY>=5?nY-4:0)+(godori?5:0),pP=nP>=10?nP-9:0;
@@ -562,7 +561,10 @@ function calc(p){
   }
   return best;
 }
-function piMax(p){const cs=S.cap[p].map(card);return cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(cs.some(c=>c.guk)&&(!S.gukMode||S.gukMode[p]!=='yeol')?2:0)}
+function piMax(p){const cs=S.cap[p].map(card);return cs.filter(c=>c.type==='pi'||c.type==='bonus').reduce((a,c)=>a+c.pv,0)+(cs.some(c=>c.guk)&&S.gukMode[p]==='pi'?2:0)}
+// 피로 셀 수 있는 패: 일반 피·보너스, 그리고 쌍피로 옮긴 국진 (열끗 칸의 국진은 빼앗기지 않음)
+const isPiCap=(q,x)=>{const c=card(x);return c.type==='pi'||c.type==='bonus'||(c.guk&&S.gukMode[q]==='pi')};
+const piVal=(q,x)=>card(x).guk?2:card(x).pv;
 function comboTags(r){const t=[];if(r.gP)t.push(r.nG===5?'오광':r.nG===4?'사광':r.hasBi?'비삼광':'삼광');if(r.godori)t.push('고도리');if(r.hong)t.push('홍단');if(r.cheong)t.push('청단');if(r.cho)t.push('초단');return t}
 
 /* =================== 패널 =================== */
@@ -629,8 +631,12 @@ function selectCard(id){
   setMsg(fieldOf(m).length||card(id).type==='bonus'?'한 번 더 누르면 먹습니다':'한 번 더 누르면 버립니다');
 }
 function onCardClick(id){
+  if(card(id).guk&&(S.cap[0].includes(id))){tapGuk(id);return}
   if(!S.wait)return;
-  if(S.hand[0].includes(id)){if(TOUCH&&S.sel!==id){selectCard(id);return}playCard(id)}
+  if(S.hand[0].includes(id)){if(TOUCH&&S.sel!==id){selectCard(id);return}
+    // 아이폰: 햅틱은 화면을 누른 순간에만 허용되므로, 맞는 패를 낼 때 누르는 순간 바로 '톡'
+    if(IOS&&OPT.vib&&!navigator.vibrate&&fieldOf(card(id).m).length)iosTick();
+    playCard(id)}
   else if(S.deck.includes(id)&&S.bombTok[0]>0){const r=S.wait;S.wait=null;clearMarks();r(null)}
 }
 function onHover(id,on){if(!S.wait||!S.hand[0].includes(id))return;const m=card(id).m;S.field.forEach(x=>EL[x].classList.toggle('hint',on&&card(x).m===m&&m>0))}
@@ -699,16 +705,16 @@ async function ev(p,text,color,vkey,snd){const d=voice(p,vkey);if(snd)snd();cons
 function logP(p,t){logMsg(`${NAMES()[p].split(' ')[0]}: ${t}`);if(NETH())tx({t:'log',p:1-p,text:t})}
 async function stealPi(p,times){
   const o=1-p;let n=0;
-  const avail=S.cap[o].filter(x=>{const c=card(x);return c.type==='pi'||c.type==='bonus'}).length;
+  const avail=S.cap[o].filter(x=>isPiCap(o,x)).length;
   if(avail)voice(p,Math.min(times,avail)>=2?'TwoPi':'OnePi');
   for(let i=0;i<times;i++){
-    const cand=S.cap[o].filter(x=>{const c=card(x);return c.type==='pi'||c.type==='bonus'}).sort((a,b)=>card(a).pv-card(b).pv);
+    const cand=S.cap[o].filter(x=>isPiCap(o,x)).sort((a,b)=>piVal(o,a)-piVal(o,b));
     if(!cand.length){floatText('뺏을 피 없음',560,p?60:600,'#ccc');break}
-    const x=cand[0];rm(S.cap[o],x);S.cap[p].push(x);layout();SFX.steal();n++;floatText('피 뺏기!',560,p?60:600);await sleep(420);
+    const x=cand[0];if(card(x).guk){S.gukMode[o]=null;S.gukMode[p]='pi'}rm(S.cap[o],x);S.cap[p].push(x);layout();SFX.steal();n++;floatText('피 뺏기!',560,p?60:600);await sleep(420);
   }
 }
 // 첫뻑: 자기 첫 차례에 뻑을 하면 상대 먹은 패에서 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장 받음
-const hasPi=q=>S.cap[q].some(x=>{const c=card(x);return c.type==='pi'||c.type==='bonus'});
+const hasPi=q=>S.cap[q].some(x=>isPiCap(q,x));
 async function firstPuk(p){
   if(hasPi(1-p)){await ev(p,'첫뻑! 피 1장','#c77dff',null,()=>SFX.good());await stealPi(p,1)}
   else{S.owe[p]++;await ev(p,'첫뻑! (피 외상)','#c77dff',null,()=>SFX.good());renderPanels()}
@@ -786,22 +792,43 @@ async function doTurn(p,hid){
   if(S.field.length===0&&S.deck.length>0&&take.length){steal++;shakeScreen();await ev(p,'싹쓸이!','#5fffa0','AllObtain',()=>SFX.good())}
   if(steal)await stealPi(p,steal);
   await payOwed();
+  await maybeMoveGuk(p);
   const now=calc(p),pc=comboTags(prev),nc=comboTags(now).filter(t=>!pc.includes(t));
   const VK={'고도리':['Godori',()=>SFX.bird()],'홍단':['HongDan',()=>SFX.ribbon()],'청단':['CheongDan',()=>SFX.ribbon()],'초단':['ChoDan',()=>SFX.ribbon()],'오광':['FiveKwang',()=>SFX.good()]};
   for(const t of nc){const v=VK[t]||[null,()=>SFX.good()];await ev(p,t+'!','#ffe14d',v[0],v[1])}
   layout();return 'ok';
 }
-// 국진(9월 열끗): 먹은 사람이 쌍피로 쓸지 열끗으로 쓸지 고름
-const askGuk=()=>modal(`<h2>국진 (9월 열끗)</h2><div style="display:flex;gap:14px;align-items:center;justify-content:center"><img src="${cimg(CARDS.find(c=>c.guk).id)}" style="height:120px"><div class="help">쌍피(피 2장)로 쓸까요,<br>열끗으로 쓸까요?</div></div>`,
-  [{label:'쌍피로',cls:'red',value:'pi'},{label:'열끗으로',value:'yeol'}],{onMount:ov=>ov.style.zIndex=7700});
-const gukBest=p=>{const t=m=>{S.gukMode[p]=m;const r=calc(p);return r.total*100+r.nP};return t('pi')>=t('yeol')?'pi':'yeol'};
+// 국진(9월 열끗): 먹으면 열끗 칸에 두고, 피 점수가 필요할 때 쌍피 칸으로 옮김 (한 번 옮기면 되돌릴 수 없음)
+const hasGukYeol=p=>S.cap[p].some(x=>card(x).guk)&&S.gukMode[p]!=='pi';
+function calcGukPi(p){const o=S.gukMode[p];S.gukMode[p]='pi';const r=calc(p);S.gukMode[p]=o;return r}
+const askGukMove=(a,b)=>modal(`<h2>국진을 쌍피로 옮길까요?</h2><div style="display:flex;gap:14px;align-items:center;justify-content:center"><img src="${cimg(CARDS.find(c=>c.guk).id)}" style="height:120px"><div class="help">${a!=null?`쌍피(피 2장)로 옮기면 <b>${a}점 → ${b}점</b>이 됩니다.<br>`:'쌍피(피 2장)로 옮깁니다.<br>'}한 번 옮기면 열끗으로 되돌릴 수 없고,<br>상대가 피를 가져갈 때 빼앗길 수 있습니다.</div></div>`,
+  [{label:'쌍피로 옮기기',cls:'red',value:true},{label:'열끗에 두기',value:false}],{onMount:ov=>ov.style.zIndex=7700});
+function moveGuk(p,why){
+  if(!hasGukYeol(p))return;
+  S.gukMode[p]='pi';layout();renderPanels();SFX.chak();
+  floatText(`국진 → 쌍피${why?` (${why})`:''}`,560,p?60:600,'#ffe14d');logP(p,'국진 쌍피로');
+}
 async function decideGuk(p){
-  let v;
-  if(p===0&&OPT.guk==='ask')v=await askGuk();
-  else if(p===1&&NETH())v=await netAsk('guk',{});
-  else v=gukBest(p);
-  S.gukMode[p]=v==='yeol'?'yeol':'pi';layout();renderPanels();
-  floatText(S.gukMode[p]==='pi'?'국진 → 쌍피':'국진 → 열끗',560,p?60:600,'#ffe14d');await sleep(500);
+  if(S.gukMode[p]==='pi')return;
+  S.gukMode[p]='yeol';layout();renderPanels();
+  floatText('국진 → 열끗 칸',560,p?60:600,'#ffe14d');await sleep(450);
+}
+// 내 차례가 끝날 때: 옮기면 점수가 오르면 묻거나(사람) 옮김(컴퓨터·자동 설정)
+async function maybeMoveGuk(p){
+  if(!hasGukYeol(p)||!S.running)return;
+  const a=calc(p).total,b=calcGukPi(p).total;if(b<=a||S.gukNo[p]>=b)return;
+  let yes=true;
+  if(p===0&&OPT.guk==='ask')yes=await askGukMove(a,b);
+  else if(p===1&&NETH())yes=await netAsk('gukmove',{a,b});
+  if(yes)moveGuk(p,'피 점수');else S.gukNo[p]=b;
+  if(yes)await sleep(450);
+}
+// 먹은 패의 국진을 눌러 직접 옮기기
+async function tapGuk(id){
+  if(!S.running||document.querySelector('.overlay')||!card(id).guk||!S.cap[0].includes(id)||!hasGukYeol(0))return false;
+  SFX.click();const yes=await askGukMove(null,null);if(!yes||!S.running||!hasGukYeol(0))return true;
+  if(NET&&!NETH())tx({t:'gukmove'});else moveGuk(0,'직접');
+  return true;
 }
 const canPlay=p=>S.hand[p].length>0||(S.bombTok[p]>0&&S.deck.length>0);
 
@@ -811,7 +838,7 @@ async function vsSplash(){
   $('#stage').appendChild(d);SFX.start();await sleep(1700);d.remove();
 }
 function resetTable(){
-  Object.assign(S,{deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],go:[0,0],lastGo:[0,0],lastScore:[0,0],log:[]});
+  Object.assign(S,{deck:[],field:[],hand:[[],[]],cap:[[],[]],slot:{},over:{},puk:{},pukCnt:[0,0],shake:[0,0],shaken:[new Set(),new Set()],bombTok:[0,0],owe:[0,0],tc:[0,0],gukMode:[null,null],gukNo:[0,0],go:[0,0],lastGo:[0,0],lastScore:[0,0],log:[]});
   logMsg('새 판 시작');layout();
   const opp=S.chars[1];$('#stage').style.backgroundImage=`url(${A}skins/${opp}.png)`;{const m=$('#mat');m.style.backgroundImage=`url(${A}skins/${opp}.png)`;m.style.display='block'}
   $('#poster').src=`${A}poster/${opp}.png`;$('#av0').src=`${A}chars/${S.chars[0]}.png`;$('#av1').src=`${A}chars/${opp}.png`;
@@ -880,13 +907,15 @@ async function gameLoop(gen){
 
 /* =================== 정산 =================== */
 function payout(w){
-  const l=1-w,a=calc(w),b=calc(l),lines=[],flags={};
+  const l=1-w;if(hasGukYeol(w)&&calcGukPi(w).total>calc(w).total)S.gukMode[w]='pi';
+  let gukSave=false;{const pl=piMax(l);if(hasGukYeol(l)&&pl>0&&pl<=7&&pl+2>7){S.gukMode[l]='pi';gukSave=true}}
+  const a=calc(w),b=calc(l),lines=[],flags={};
   const items=[];if(a.gP)items.push(`광 ${a.gP}`);if(a.yP)items.push(`열끗 ${a.yP}`);if(a.dP)items.push(`띠 ${a.dP}`);if(a.pP)items.push(`피 ${a.pP}`);
   let pts=a.total;lines.push([`기본 점수 (${items.join(', ')})`,pts+'점']);
   const g=S.go[w];if(g>0){pts+=g;lines.push([`${g}고 보너스`,`+${g}점`]);if(g>=3){const m=2**(g-2);pts*=m;lines.push([`${g}고 배수`,`×${m}`])}}
   let mul=1;const add=(n,t,f)=>{mul*=n;lines.push([t,'×'+n]);if(f)flags[f]=1};
   if(S.shake[w])add(2**S.shake[w],`흔들기·폭탄 ${S.shake[w]}회`);
-  const lp=piMax(l);if(a.pP>0&&lp>0&&lp<=7)add(2,`피박 (상대 피 ${lp}장)`,'pibak');
+  const lp=piMax(l);if(a.pP>0&&lp>0&&lp<=7)add(2,`피박 (상대 피 ${lp}장)`,'pibak');else if(gukSave&&a.pP>0)lines.push(['국진을 쌍피로 옮겨 피박 면함','']);
   if(a.gP>0&&b.nG===0)add(2,'광박','gwangbak');
   if(a.nY>=7)add(2,'멍따 (열끗 7장↑)','meongtta');
   if(S.go[l]>0)add(2,'고박 (상대가 고 하고 짐)','gobak');
@@ -1113,6 +1142,7 @@ function netHandle(m){
       dlg('dlg_nagari',176,107,extra,[[116,82,54,18,1,'확인',[...OK,...NO]]]);break}
     case 'result':netResult(m);break;
     case 'ask':netAnswer(m);break;
+    case 'gukmove':if(NETH()&&S.running)moveGuk(1,'직접');break;
     case 'ans':if(n.ans){const r=n.ans;n.ans=null;r(m.v)}break;
     case 'pause':setPause(m.on,true);break;
     case 'cont':n.peerCont=true;if(n.onCont)n.onCont();break;
@@ -1126,7 +1156,7 @@ async function netAnswer(m){
   else if(m.kind==='shake')v=await askShake(m.ids);
   else if(m.kind==='choose')v=await chooseDlg(m.ids);
   else if(m.kind==='go')v=await askGo(m.sc,m.n);
-  else if(m.kind==='guk')v=OPT.guk==='ask'?await askGuk():gukBest(0);
+  else if(m.kind==='gukmove')v=OPT.guk==='ask'?await askGukMove(m.a,m.b):true;
   if(NET)tx({t:'ans',v});
 }
 async function netResult(m){
@@ -1286,7 +1316,7 @@ function openOpt(z){
    <div class="sec">규칙${net?' <small>(2인 대전은 방장 설정)</small>':''}</div>
    ${sel('stake','점당 금액',[10,100,500,1000,5000,10000].map(v=>[v,v.toLocaleString()+'원']))}
    ${chk('bonus','보너스패 사용 (다음 판부터)')}${chk('firstPuk','첫뻑 (첫 차례 뻑 → 피 1장)')}
-   ${sel('guk','국진(9월 열끗)',[['ask','먹을 때 묻기'],['auto','유리한 쪽 자동']])}
+   ${sel('guk','국진 쌍피 이동',[['ask','점수 오를 때 묻기'],['auto','점수 오르면 자동']])}
    <div class="sec">기록</div>
    <label>보유 ${won(SAVE.money)} · ${SAVE.win}승 ${SAVE.lose}패 ${SAVE.draw}무</label>
    <label>자금·전적 초기화<button class="btn" data-reset>초기화</button></label>
@@ -1301,8 +1331,8 @@ function openOpt(z){
 function openHelp(z){return modal(`<h2>맞고 규칙</h2><div class="help">
 <h3>조작</h3>패 클릭 또는 숫자키 1~0 (오른쪽 아래 칸 번호). 대화상자는 ○ = Enter, □/✕ = Esc. 캐릭터 선택은 방향키.
 <h3>진행</h3>각자 10장, 바닥 8장. 손패 1장을 내고 더미에서 1장을 뒤집어 같은 월의 패를 가져옵니다. 먼저 <b>7점</b>을 내면 <b>고</b> 또는 <b>스톱</b>.
-<h3>점수</h3>• 광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점<br>• 열끗 5장 1점부터 +1 · <b>고도리</b> 5점<br>• 띠 5장 1점부터 +1 · <b>홍단/청단/초단</b> 각 3점<br>• 피 10장 1점부터 +1 (쌍피 2, 쓰리피 3, 국진은 쌍피·열끗 중 선택)
-<h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>국진</b>(9월 열끗): 먹을 때 쌍피로 쓸지 열끗으로 쓸지 고름<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
+<h3>점수</h3>• 광: 3광 3점(비광 포함 2점), 4광 4점, 5광 15점<br>• 열끗 5장 1점부터 +1 · <b>고도리</b> 5점<br>• 띠 5장 1점부터 +1 · <b>홍단/청단/초단</b> 각 3점<br>• 피 10장 1점부터 +1 (쌍피 2, 쓰리피 3, 국진은 쌍피로 옮기면 2장)
+<h3>특수 상황</h3>• <b>쪽</b>·<b>따닥</b>·<b>싹쓸이</b>: 상대 피 1장<br>• <b>뻑</b>: 3장이 바닥에 남음. 나중에 먹으면 피 1장(자뻑 2장). <b>삼뻑</b> 즉시 승리<br>• <b>국진</b>(9월 열끗): 먹으면 열끗 칸에 둠. 피 점수가 필요하면 쌍피 칸으로 옮겨 피 2장으로 셈(점수가 오를 때 묻거나, 먹은 패의 국진을 눌러 직접 옮김). 열끗 칸에 있으면 상대가 피를 가져갈 때 빼앗기지 않지만, 쌍피로 옮긴 뒤에는 빼앗길 수 있고 열끗으로 되돌릴 수 없음. 판이 끝날 때 피박을 면할 수 있으면 자동으로 옮김<br>• <b>첫뻑</b>: 자기 첫 차례에 뻑을 하면 상대 피 1장. 상대에게 피가 없으면 나중에 피를 먹을 때 1장<br>• <b>흔들기</b> ×2 · <b>폭탄</b> ×2 + 피 1장 + 이후 2번 뒤집기만 가능<br>• <b>총통</b>: 처음 손에 같은 월 4장 → 즉시 승리
 <h3>배수</h3>1고 +1, 2고 +2, 3고부터 ×2씩 · 피박·광박·멍따·고박 각 ×2 · 나가리 다음 판 ×2
 <h3>상대</h3>그룹 1(쉬움) ~ 5(어려움). 상대마다 원작 배경음악과 게임판이 다릅니다.
 <h3>게임 중 버튼</h3>오른쪽 위 상대 그림: 일시 정지 · 🔊 소리 · ⚙ 설정 · 📜 규칙 · 🚪 나가기. P 키로도 일시 정지.</div>`,[{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z}})}
