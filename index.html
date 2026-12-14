@@ -19,6 +19,29 @@ html,body{margin:0;position:fixed;inset:0;width:100%;height:100%;background:#111
 img{-webkit-user-drag:none;user-select:none}
 #stage{position:absolute;width:1280px;height:726px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff center/100% 100% no-repeat}
 #stage.shake{animation:shake .45s}
+/* 몰입 연출: 타격 빛·불꽃, 글자 빛살, 점수 반짝임 */
+.hitflash{position:absolute;z-index:185;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#fffbe8 0,#ffe27acc 30%,#ffb34766 58%,#ff8a0000 100%);mix-blend-mode:screen;animation:hitflash .38s ease-out forwards}
+@keyframes hitflash{0%{transform:scale(.3);opacity:1}45%{opacity:.95}100%{transform:scale(1.35);opacity:0}}
+.spark{position:absolute;z-index:186;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;background:radial-gradient(circle,#fff 0,#ffe680 40%,#ffb20000 72%);border-radius:50%}
+.spark.st{width:16px;height:16px;margin:-8px 0 0 -8px;background:#fff6c2;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);filter:drop-shadow(0 0 3px #ffcf3a)}
+.hitword{position:absolute;z-index:4100;pointer-events:none;font-family:var(--fd);font-size:44px;color:#fff;-webkit-text-stroke:2.5px #b0250e;paint-order:stroke fill;text-shadow:0 0 12px #ffd14a,0 3px 0 #0007;animation:hitword .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes hitword{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15) rotate(-8deg);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-90%) scale(1) rotate(-8deg);opacity:0}}
+.bnwrap{position:relative;display:inline-block}
+.bnrays{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;z-index:-1;pointer-events:none;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,var(--rc) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 18%,#0008 45%,transparent 72%);mask:radial-gradient(closest-side,#000 18%,#0008 45%,transparent 72%);opacity:0;animation:bnrays var(--rd,1.3s) ease-out forwards}
+@keyframes bnrays{0%{transform:scale(.2) rotate(0);opacity:0}15%{opacity:.85}70%{opacity:.6}100%{transform:scale(1.15) rotate(40deg);opacity:0}}
+.bn{text-shadow:0 0 10px currentColor,0 0 26px currentColor,0 0 2px #fff,0 6px 0 #0008}
+.scrflash{position:absolute;inset:0;z-index:4900;pointer-events:none;background:radial-gradient(circle at 50% 48%,#fff9 0,#fff3 40%,#fff0 75%);animation:scrflash .45s ease-out forwards}
+@keyframes scrflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.score.pop{animation:scpop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes scpop{0%{transform:scale(1)}25%{transform:scale(1.75);color:#ffe14d;text-shadow:0 0 14px #ffcc00,0 0 28px #ffae00}100%{transform:scale(1)}}
+.scplus{position:absolute;z-index:4000;pointer-events:none;font-family:var(--fd);font-size:34px;color:#ffe14d;-webkit-text-stroke:2px #7a3a00;paint-order:stroke fill;text-shadow:0 0 10px #ffc400;animation:scplus 1s ease-out forwards}
+@keyframes scplus{0%{transform:translateY(8px) scale(.6);opacity:0}25%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-38px) scale(1);opacity:0}}
+.coin{width:26px;height:26px}
+body.nofx .hitflash,body.nofx .spark,body.nofx .hitword,body.nofx .bnrays,body.nofx .scrflash,body.nofx .scplus{display:none}
+#stage.shake2{animation:shake2 .6s}
+@keyframes shake2{0%,100%{translate:0 0}10%{translate:-16px 7px}25%{translate:14px -9px}40%{translate:-11px 6px}55%{translate:9px -5px}70%{translate:-6px 3px}85%{translate:3px -2px}}
+
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-9px 4px}40%{translate:8px -5px}60%{translate:-6px 3px}80%{translate:4px -2px}}
 .abs{position:absolute}
 #table{position:absolute;inset:0;pointer-events:none}
@@ -80,9 +103,9 @@ body.nolabels .chip{display:none}
 #info{position:absolute;left:10px;top:246px;width:284px;height:230px;color:#fff;font-size:20px;padding:12px 14px;box-sizing:border-box;overflow:hidden;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 #info .turnmsg{font-family:var(--fd);font-size:27px;line-height:1.2;color:#ffe14d;margin-bottom:8px;-webkit-text-stroke:4px #3a1a00;paint-order:stroke fill;text-shadow:none}
 #info .log div{font-size:19px;border-bottom:1px dashed #fff5;padding:2px 0}
-#mbox{position:absolute;left:930px;top:392px;width:336px;height:92px;color:#fff;font-size:19px;line-height:1.4;padding:4px 12px;box-sizing:border-box;text-shadow:0 0 3px #000,0 0 3px #000}
+#mbox{position:absolute;left:930px;top:296px;width:336px;height:92px;color:#fff;font-size:19px;line-height:1.4;padding:4px 12px;box-sizing:border-box;text-shadow:0 0 3px #000,0 0 3px #000}
 #mbox b{color:#ffe14d}
-#deckinfo{position:absolute;z-index:150;left:558px;top:362px;width:110px;text-align:center;color:#fff;font-size:21px;-webkit-text-stroke:3px #3a2a10;paint-order:stroke fill}
+#deckinfo{position:absolute;z-index:150;left:562px;top:372px;width:92px;text-align:center;color:#fff;font-size:21px;-webkit-text-stroke:3px #3a2a10;paint-order:stroke fill}
 #poster{position:absolute;left:1054px;top:0;width:226px;cursor:pointer;filter:drop-shadow(0 3px 4px #0005);-webkit-user-drag:none}
 #netWarn{position:absolute;left:0;right:0;top:300px;margin:auto;width:520px;z-index:7800;text-align:center;font-family:var(--fd);font-size:30px;color:#fff;background:#000c;border-radius:16px;padding:18px;pointer-events:none}
 .netmodal{text-align:center;min-width:420px}.netmodal .roomno{font-family:var(--fd);font-size:96px;letter-spacing:14px;color:#c3145c;line-height:1.1}
@@ -101,7 +124,7 @@ body.touch .modal label{font-size:20px;padding:9px 0}body.touch .modal select{fo
 body.touch .modal input[type=checkbox]{transform:scale(1.5)}body.touch .modal input[type=range]{width:190px}
 body.paused #stage *{animation-play-state:paused!important}
 body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:running!important}
-#tools{position:absolute;left:928px;top:304px;display:flex;gap:6px}
+#tools{position:absolute;left:928px;top:220px;display:flex;gap:6px}
 .btn{font-family:inherit;font-size:17px;border:none;border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;color:#222;box-shadow:0 2px 0 #999;font-weight:bold}
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:none}
 .btn.red{background:linear-gradient(#ff5a4e,#c3141c);color:#fff;box-shadow:0 3px 0 #6d0a0e}
@@ -120,7 +143,7 @@ body.paused #stage .overlay,body.paused #stage .overlay *{animation-play-state:r
 /* 휴대폰 */
 body.touch .pinfo{font-size:19px;line-height:1.22}body.touch .pinfo .nm{font-size:22px;display:inline}body.touch .pinfo .money{display:inline;margin-left:8px;font-size:19px}
 body.touch .tag{font-size:16px;padding:1px 7px}body.touch #info{font-size:21px}body.touch #info .turnmsg{font-size:31px;line-height:1.15}body.touch #info .log div{font-size:20px}
-body.touch #mbox{font-size:20px;line-height:1.36;top:390px}body.touch #deckinfo{font-size:22px}body.touch .chip{font-size:17px}
+body.touch #mbox{font-size:20px;line-height:1.36;top:294px}body.touch #deckinfo{font-size:22px}body.touch .chip{font-size:17px}
 body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px}
 .dtxt{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;font-size:20px;line-height:1.35;text-shadow:0 1px 2px #000}
 .dtxt b{color:#ffe14d;font-size:26px}
@@ -356,12 +379,12 @@ const money=p=>p===0?SAVE.money:NETL()?NET.peerMoney:oppMoney(S.chars[1]);
 function addMoney(p,v){if(p===0)SAVE.money+=v;else SAVE.opp[S.chars[1]]=oppMoney(S.chars[1])+v}
 
 /* =================== 배치 (PSP 480x272 화면을 1280x726으로) =================== */
-const W=72,H=112,FS=.92,HS=1.14,CS0=.68,CS1=.6; // FS 바닥패, HS 내 손패, CS0/CS1 내/상대 먹은 패 // HS: 내 손패 배율 (예전 .88에서 20% 키움)
-const COLS=[322,406,490,658,742,826],ROWS=[170,340];
+const W=72,H=112,FS=1,HS=1.34,CS0=.68,CS1=.6; // FS 바닥패, HS 내 손패, CS0/CS1 내/상대 먹은 패 // HS: 내 손패 배율 (예전 .88에서 20% 키움)
+const COLS=[318,402,486,654,738,822],ROWS=[168,350];
 const SLOT=[...COLS.map(x=>[x,ROWS[0]]),...COLS.map(x=>[x,ROWS[1]])];
 const SLOT_ORDER=[2,8,3,9,1,7,4,10,0,6,5,11];
 const DECK=[580,255],FLIP=[610,228];
-const HAND=i=>[914+(i%5)*70.5,i<5?478:598]; // 5장씩 두 줄, 살짝 겹쳐 놓음
+const HAND=i=>[904+(i%5)*69,i<5?420:572]; // 5장씩 두 줄 (배경의 손패 받침 위)
 const EL={};
 function buildCards(){
   const tb=$('#table');tb.innerHTML='';
@@ -379,7 +402,7 @@ function layout(){
   const P={};
   S.deck.forEach((id,i)=>P[id]=OPT.fx?[DECK[0]-i*.15,DECK[1]-i*.75,FS,10+i,true]:[DECK[0]-i*.25,DECK[1]-i*.25,FS,10+i,true]);
   const byM={};S.field.forEach(id=>{const m=card(id).m;(byM[m]=byM[m]||[]).push(id)});
-  for(const m in byM){const [sx,sy]=SLOT[slotOf(+m)];byM[m].forEach((id,k)=>P[id]=[sx+k*9,sy+k*4,FS,100+k,false])}
+  for(const m in byM){const [sx,sy]=SLOT[slotOf(+m)];byM[m].forEach((id,k)=>P[id]=[sx+k*8,sy+k*4,FS,100+k,false])}
   sortedHand().forEach((id,i)=>{const [x,y]=HAND(i);P[id]=[x,y,HS,300+i,false]});
   S.hand[1].forEach((id,i)=>P[id]=[160+i*16,86,.4,300+i,true]);
   for(const p of [0,1]){
@@ -410,6 +433,7 @@ function slam(id,strong){
   const d=document.createElement('div');d.className='dent';const r=strong?95:70;
   Object.assign(d.style,{left:cx-r+'px',top:cy-r*.75+'px',width:r*2+'px',height:r*1.5+'px'});st.appendChild(d);setTimeout(()=>d.remove(),500);
   if(strong){const w=document.createElement('div');w.className='wave';const R=70;Object.assign(w.style,{left:cx-R+'px',top:cy-R*.7+'px',width:R*2+'px',height:R*1.4+'px'});st.appendChild(w);setTimeout(()=>w.remove(),550)}
+  if(OPT.fx&&strong)hitBurst(cx,cy,p[2]);
   if(OPT.fx){
     // 먼지: 패 아래 가장자리에서 바깥으로 퍼짐
     const n=strong?11:6,hw=W*p[2]/2,hh=H*p[2]/2;
@@ -428,9 +452,31 @@ function slam(id,strong){
     ce.style.setProperty('--jr',((Math.random()*2-1)*(strong?4:2)*k).toFixed(1)+'deg');ce.style.setProperty('--jdl',(dist/1400).toFixed(3)+'s');
     ce.classList.remove('jolt');void ce.offsetWidth;ce.classList.add('jolt');setTimeout(()=>ce.classList.remove('jolt'),500)});
 }
+
+// 맞았을 때: 빛 번쩍 + 불꽃·별 조각 + 짧은 글자
+const HITWORDS=['착!','짝!','탁!'];
+function hitBurst(cx,cy,sc){
+  const st=$('#stage'),r=70*sc;
+  const f=document.createElement('div');f.className='hitflash';Object.assign(f.style,{left:cx-r+'px',top:cy-r+'px',width:r*2+'px',height:r*2+'px'});st.appendChild(f);setTimeout(()=>f.remove(),420);
+  const n=12;
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2+Math.random()*.4,d=(55+Math.random()*55)*sc,sp=document.createElement('div');sp.className='spark'+(i%3===0?' st':'');
+    sp.style.left=cx+'px';sp.style.top=cy+'px';st.appendChild(sp);
+    const dx=Math.cos(a)*d,dy=Math.sin(a)*d*.8,dur=380+Math.random()*220;
+    sp.animate([{transform:'translate(0,0) scale(1.2) rotate(0)',opacity:1},{transform:`translate(${dx*.75}px,${dy*.75}px) scale(1) rotate(90deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy+18}px) scale(.3) rotate(160deg)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.15,.7,.4,1)',fill:'forwards'});
+    setTimeout(()=>sp.remove(),dur+40)}
+  const w=document.createElement('div');w.className='hitword';w.textContent=HITWORDS[Math.random()*HITWORDS.length|0];
+  w.style.left=Math.min(1220,cx+46*sc)+'px';w.style.top=Math.max(40,cy-60*sc)+'px';st.appendChild(w);setTimeout(()=>w.remove(),650);
+}
+// 화면 번쩍임
+function screenFlash(){if(!OPT.fx)return;const f=document.createElement('div');f.className='scrflash';$('#stage').appendChild(f);setTimeout(()=>f.remove(),500)}
 function setMsg(t){$('#turnmsg').textContent=t||''}
 function logMsg(t){S.log.unshift(t);S.log=S.log.slice(0,6);$('#log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('')}
-function banner(text,color='#ffde4a',ms){const b=$('#banner');ms=ms||1300/OPT.speed;b.innerHTML=`<span class="bn" style="color:${color};animation-duration:${ms}ms">${text}</span>`;clearTimeout(banner.t);banner.t=setTimeout(()=>b.innerHTML='',ms)}
+function banner(text,color='#ffde4a',ms){const b=$('#banner');ms=ms||1300/OPT.speed;
+  const go=/^(\d+)고!/.exec(text),n=go?+go[1]:0,big=n||/뻑|쪽|따닥|싹쓸이|폭탄|총통|스톱/.test(text);
+  const fs=n?Math.min(92+n*12,160):92;
+  b.innerHTML=`<span class="bnwrap">${OPT.fx&&big?`<i class="bnrays" style="--rc:${color}88;--rd:${ms}ms"></i>`:''}<span class="bn" style="color:${color};animation-duration:${ms}ms;font-size:${fs}px">${text}</span></span>`;
+  if(OPT.fx&&big){screenFlash();if(n>=3){const s2=$('#stage');s2.classList.remove('shake','shake2');void s2.offsetWidth;s2.classList.add('shake2');setTimeout(()=>s2.classList.remove('shake2'),650)}}
+  clearTimeout(banner.t);banner.t=setTimeout(()=>b.innerHTML='',ms)}
 // 화면 다가가기: 맞은 자리 쪽으로 살짝 확대했다 돌아옴 (fit()의 배치 변환 뒤에 덧붙임)
 let CAM='';
 function applyCam(ms){const st=$('#stage');st.style.transition=ms?`transform ${ms}ms cubic-bezier(.25,.7,.3,1)`:'';st.style.transform=(window.BASE_TF||'')+' '+CAM}
@@ -470,7 +516,7 @@ function renderPanels(){
     $('#pi'+p).innerHTML=`<div class="nm">${nm[p]}${p===1&&!NETL()?` <small>Lv.${LV(S.chars[1])}</small>`:''}</div><div class="money">${won(money(p))}</div>
       <div class="cnt">광 <b>${r.nG}</b> · 열 <b>${r.nY}</b> · 띠 <b>${r.nT}</b> · 피 <b>${r.nP}</b></div><div class="tags">${tags.join('')}</div>`;
     const sc=$('#sc'+p);sc.textContent=r.total;
-    if(r.total>S.lastScore[p]){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop')}S.lastScore[p]=r.total;
+    if(r.total>S.lastScore[p]){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop');if(OPT.fx&&S.lastScore[p]!=null){const pl=document.createElement('div');pl.className='scplus';pl.textContent='+'+(r.total-S.lastScore[p]);pl.style.left='436px';pl.style.top=(p?78:651)+'px';$('#stage').appendChild(pl);setTimeout(()=>pl.remove(),1050)}}S.lastScore[p]=r.total;
     $('#av'+p).classList.toggle('turn',S.running&&S.turn===p);
   }
   $('#mbox').innerHTML=`<div>${NETL()?`2인 대전 · 방 <b>${NET.room}</b> · ${NET.role==='host'?'방장':'참가'}`:`상대 <b>${CH(S.chars[1]).name}</b> · 난이도 ${'★'.repeat(LV(S.chars[1]))}${'☆'.repeat(5-LV(S.chars[1]))}`}</div>
@@ -812,7 +858,7 @@ async function resultFlow(w,final,title,lines,flags,go,sh){
   const marks=Object.entries(lab).map(([k,[x,y,w2,h2]])=>act[k]?`<div class="ring" style="left:${(x-3)*D}px;top:${(y-3)*D}px;width:${(w2+6)*D}px;height:${(h2+6)*D}px"></div>`:`<div class="dim" style="left:${x*D}px;top:${y*D}px;width:${w2*D}px;height:${h2*D}px"></div>`).join('');
   R.innerHTML=`<img class="chr" src="${A}result/${w===0?'win':'lose'}_${S.chars[0]}.png">
     <div class="tbl ${w===0?'win':'lose'}" style="background-image:url(${A}ui/${w===0?'dlg_win':'dlg_lose'}.png)">
-      ${t(60,22,78,18,final,40)}
+      ${t(60,22,78,18,`<span id="rFinal">${final}</span>`,40)}
       ${t(22,52,30,14,m.jo||'')}${t(68,52,34,14,m.jo||m.eok?m.eok:'')}${t(116,52,34,14,m.jo||m.eok||m.man?m.man:'')}${t(160,52,36,14,m.won)}
       ${t(36,71,40,15,go+'회')}${t(36,91,40,15,sh+'회')}${t(36,111,40,15,'-')}
       ${marks}
@@ -823,6 +869,7 @@ async function resultFlow(w,final,title,lines,flags,go,sh){
     <div class="hot" style="left:1062px;top:650px;width:178px;height:68px" id="rQuit2" title="그만"></div>
     <div class="detail"><div style="font-weight:bold;justify-content:center;margin-bottom:4px">${title}</div>${lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
     ${bank.map(n=>`<div style="color:#c3141c">💸 ${n} 파산! 자금을 다시 채웁니다.</div>`).join('')}</div>`;
+  if(OPT.fx&&final>1){const el=$('#rFinal'),t0=performance.now(),D2=Math.min(900,250+final*60);(function step(now){if(!el.isConnected)return;const k=Math.min(1,(now-t0)/D2);el.textContent=Math.round(final*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(t0)}
   const choice=await new Promise(res=>{
     const kd=e=>{if(OK.includes(e.key)){done('c')}else if(NO.includes(e.key)){done('q')}};
     const done=v=>{document.removeEventListener('keydown',kd);SFX.click();res(v)};
@@ -846,8 +893,16 @@ async function endNagari(){
   await dlg('dlg_nagari',176,107,extra,[[116,82,54,18,1,'확인',[...OK,...NO]]]);
   newRound();
 }
-function coinRain(){SFX.coin();const st=$('#stage');for(let i=0;i<40;i++){const c=document.createElement('div');c.className='coin';c.style.left=Math.random()*1280+'px';c.style.top='-30px';st.appendChild(c);
-  const dur=1200+Math.random()*1200;c.animate([{transform:'translateY(0) rotateY(0)'},{transform:`translateY(${780+Math.random()*80}px) rotateY(${720+Math.random()*720}deg)`}],{duration:dur,delay:Math.random()*600,easing:'cubic-bezier(.4,.1,.8,.6)',fill:'forwards'});setTimeout(()=>c.remove(),dur+700)}}
+function coinRain(){SFX.coin();const st=$('#stage');
+  if(!OPT.fx){for(let i=0;i<24;i++){const c=document.createElement('div');c.className='coin';c.style.left=Math.random()*1280+'px';c.style.top='-30px';st.appendChild(c);const dur=1400;c.animate([{transform:'translateY(0)'},{transform:'translateY(780px)'}],{duration:dur,delay:Math.random()*500,fill:'forwards'});setTimeout(()=>c.remove(),dur+600)}return}
+  // 두 번 터짐: 화면 아래 가운데에서 위로 솟았다가 중력으로 떨어짐
+  for(let wave=0;wave<2;wave++)for(let i=0;i<20;i++){const c=document.createElement('div');c.className='coin';const x0=640+(Math.random()*2-1)*120,y0=760;
+    c.style.left=x0+'px';c.style.top=y0+'px';st.appendChild(c);
+    const vx=(Math.random()*2-1)*560,up=420+Math.random()*320,dur=1500+Math.random()*700,spin=(Math.random()<.5?-1:1)*(540+Math.random()*900),K=[];
+    for(let k=0;k<=8;k++){const t=k/8,y=-up*4*t*(1-t)+t*t*260;K.push({transform:`translate(${vx*t}px,${y}px) rotateY(${spin*t}deg) scale(${1+.25*Math.sin(t*Math.PI)})`,opacity:t>.85?(1-t)/.15:1})}
+    c.animate(K,{duration:dur,delay:wave*380+Math.random()*160,easing:'linear',fill:'forwards'});setTimeout(()=>c.remove(),dur+wave*380+260)}
+  screenFlash();
+}
 
 /* =================== 화면 전환: 타이틀 / 메뉴 / 캐릭터 선택 =================== */
 function show(id){['scTitle','scMenu','scSel','scRes'].forEach(s=>$('#'+s).style.display=s===id?'':'none')}
