@@ -439,8 +439,19 @@ function layout(){
   renderPanels();
 }
 const POS={};
+
+// 진동: 안드로이드는 Vibration API, 아이폰(iOS 18 이상 Safari)은 스위치 체크박스를 눌러 생기는 햅틱을 이용
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function iosTick(){try{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.setAttribute('aria-hidden','true');l.style.display='none';l.appendChild(i);document.head.appendChild(l);l.click();l.remove()}catch(e){}}
+function haptic(pat){
+  if(!OPT.vib)return;
+  if(navigator.vibrate){try{navigator.vibrate(pat)}catch(e){}return}
+  if(!IOS)return;
+  // 아이폰은 세기·길이를 못 정하므로 진동 구간 수만큼 '톡'을 냄 (긴 구간은 두 번)
+  let t=0;pat.forEach((ms,k)=>{if(k%2===0){const n=ms>=60?2:1;for(let j=0;j<n;j++)setTimeout(iosTick,t+j*45)}t+=ms})
+}
 function slam(id,strong){
-  if(OPT.vib&&navigator.vibrate)try{navigator.vibrate(strong?28:12)}catch(e){}
+  haptic(strong?[70]:[25]);
   const e=EL[id];e.classList.remove('slam');void e.offsetWidth;e.classList.add('slam');
   const p=POS[id];if(!p)return;
   const cx=p[0]+W*p[2]/2,cy=p[1]+H*p[2]/2,st=$('#stage');
@@ -513,7 +524,7 @@ async function grabFx(ids){
   ids.forEach((id,i)=>{const e=EL[id],k=i-(ids.length-1)/2;e.classList.remove('fly');e.classList.add('grab');e.style.zIndex=5000+i;delete POS[id];
     e.style.transition=`transform ${(.22/sp).toFixed(2)}s cubic-bezier(.3,1.4,.5,1)`;
     e.style.transform=`translate(${cx-W*GS/2+k*22}px,${cy-H*GS/2-10+Math.abs(k)*4}px) scale(${GS}) rotate(${(k*7).toFixed(1)}deg)`});
-  if(OPT.vib&&navigator.vibrate)try{navigator.vibrate([18,40,18])}catch(e){}
+  haptic([45,70,45]);
   hitBurst(cx,cy-10,1.2);
   await realSleep(380/sp);
   ids.forEach(id=>{const e=EL[id];e.classList.remove('grab');e.style.transition='';});
@@ -1250,7 +1261,7 @@ async function askHome(z){
 function openSound(z){
   const chk=(k,t)=>`<label>${t}<input type="checkbox" data-k="${k}" ${OPT[k]?'checked':''}></label>`;
   const rng=(k,t)=>`<label>${t}<input type="range" min="0" max="1" step="0.05" data-r="${k}" value="${OPT[k]}"></label>`;
-  return modal(`<h2>소리</h2><div style="min-width:400px">${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동 (안드로이드)')}</div>`,
+  return modal(`<h2>소리</h2><div style="min-width:400px">${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동')}</div>`,
     [{label:'🔇 모두 끄기',value:'mute'},{label:'닫기',cls:'gold',value:1}],{onMount:ov=>{if(z)ov.style.zIndex=z;bindOpts(ov)}})
     .then(v=>{if(v==='mute'){OPT.sound=OPT.bgm=OPT.voice=false;saveOpt();applyOpts()}});
 }
@@ -1269,7 +1280,7 @@ function openOpt(z){
   const sel=(k,t,list)=>`<label>${t}<select data-k="${k}">${list.map(([v,n])=>`<option value="${v}" ${OPT[k]==v?'selected':''}>${n}</option>`).join('')}</select></label>`;
   const net=NETL();
   return modal(`<h2>설정</h2><div class="optgrid"><div>
-   <div class="sec">소리</div>${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동 (안드로이드)')}
+   <div class="sec">소리</div>${chk('sound','효과음')}${chk('voice','캐릭터 음성')}${chk('bgm','배경음악')}${rng('sfxVol','효과음·음성 크기')}${rng('bgmVol','배경음악 크기')}${chk('vib','진동')}
    <div class="sec">화면</div>${sel('speed','게임 속도',[[.75,'느리게'],[1,'보통'],[1.5,'빠르게'],[2.2,'매우 빠르게']])}${chk('fx','입체 연출 (패 두께·먼지)')}${chk('labels','카드에 월 숫자 표시')}${chk('autoPause','창을 열면 게임 멈춤')}
   </div><div>
    <div class="sec">규칙${net?' <small>(2인 대전은 방장 설정)</small>':''}</div>
