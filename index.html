@@ -19,6 +19,15 @@ html,body{margin:0;position:fixed;inset:0;width:100%;height:100%;background:#111
 img{-webkit-user-drag:none;user-select:none}
 #stage{position:absolute;width:1280px;height:726px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#fff center/100% 100% no-repeat}
 #stage.shake{animation:shake .45s}
+.zoomglow{position:absolute;inset:0;z-index:5100;pointer-events:none;background:radial-gradient(circle at 50% 48%,#fff3b066 0,#ffcf4a33 22%,#0000 40%),radial-gradient(circle at 50% 48%,#0000 25%,#000a 100%);animation:zg .25s ease-out}
+.zoomglow::before{content:'';position:absolute;left:50%;top:48%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+  background:repeating-conic-gradient(#fff4c899 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 15%,#0000 70%);mask:radial-gradient(closest-side,#000 15%,#0000 70%);animation:zgr 1.2s linear infinite}
+.zoomglow.out{opacity:0;transition:opacity .25s}
+@keyframes zg{from{opacity:0}to{opacity:1}}
+@keyframes zgr{to{transform:rotate(36deg)}}
+.card.zoomed .face{box-shadow:0 0 0 2px #fff,0 0 22px 6px #ffd54a,0 14px 26px #0009}
+body.nofx .zoomglow{display:none}
+
 /* 몰입 연출: 타격 빛·불꽃, 글자 빛살, 점수 반짝임 */
 .hitflash{position:absolute;z-index:185;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#fffbe8 0,#ffe27acc 30%,#ffb34766 58%,#ff8a0000 100%);mix-blend-mode:screen;animation:hitflash .38s ease-out forwards}
 @keyframes hitflash{0%{transform:scale(.3);opacity:1}45%{opacity:.95}100%{transform:scale(1.35);opacity:0}}
@@ -34,7 +43,7 @@ img{-webkit-user-drag:none;user-select:none}
 .scrflash{position:absolute;inset:0;z-index:4900;pointer-events:none;background:radial-gradient(circle at 50% 48%,#fff9 0,#fff3 40%,#fff0 75%);animation:scrflash .45s ease-out forwards}
 @keyframes scrflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 .score.pop{animation:scpop .7s cubic-bezier(.2,1.5,.4,1)}
-@keyframes scpop{0%{transform:scale(1)}25%{transform:scale(1.75);color:#ffe14d;text-shadow:0 0 14px #ffcc00,0 0 28px #ffae00}100%{transform:scale(1)}}
+@keyframes scpop{0%{transform:scale(1)}25%{transform:scale(1.3);color:#ffe14d;box-shadow:0 0 18px 4px #ffcf4a;text-shadow:0 0 14px #ffcc00,0 0 28px #ffae00}100%{transform:scale(1)}}
 .scplus{position:absolute;z-index:4000;pointer-events:none;font-family:var(--fd);font-size:34px;color:#ffe14d;-webkit-text-stroke:2px #7a3a00;paint-order:stroke fill;text-shadow:0 0 10px #ffc400;animation:scplus 1s ease-out forwards}
 @keyframes scplus{0%{transform:translateY(8px) scale(.6);opacity:0}25%{transform:translateY(-6px) scale(1.15);opacity:1}100%{transform:translateY(-38px) scale(1);opacity:0}}
 .coin{width:26px;height:26px}
@@ -97,8 +106,8 @@ body.nolabels .chip{display:none}
 .tags{display:flex;flex-wrap:wrap;gap:3px;position:absolute;right:0;top:0;width:160px;justify-content:flex-end}
 .tag{font-size:15px;padding:1px 7px;border-radius:9px;background:#555;color:#fff;text-shadow:none}
 .tag.go{background:#d22}.tag.sh{background:#c06a00}.tag.pk{background:#6a3d9a}.tag.bm{background:#333;border:1px solid #f80}.tag.cb{background:#1d6f42}
-.score{position:absolute;left:344px;width:82px;letter-spacing:-3px;height:48px;text-align:right;font-family:var(--fd);font-size:48px;line-height:48px;letter-spacing:-2px;color:#fff;-webkit-text-stroke:2.5px #8a0010;paint-order:stroke fill;text-shadow:0 3px 0 #0006}
-.score.pop{animation:pop .5s}
+.score{position:absolute;left:18px;width:126px;height:46px;box-sizing:border-box;text-align:center;font-family:var(--fd);font-size:40px;line-height:42px;letter-spacing:-1px;color:#fff;-webkit-text-stroke:2px #8a0010;paint-order:stroke fill;text-shadow:0 3px 0 #0006;background:linear-gradient(#5a2a12ee,#2a1206ee);border:3px solid #ffcf4a;border-radius:23px;box-shadow:0 3px 6px #0007;z-index:160}
+.score::after{content:'점';font-size:22px;margin-left:3px;color:#ffd54a;-webkit-text-stroke:1.5px #5a1a00}
 @keyframes pop{0%{transform:scale(1.7);color:#ffe14d}100%{transform:scale(1)}}
 #info{position:absolute;left:10px;top:246px;width:284px;height:230px;color:#fff;font-size:20px;padding:12px 14px;box-sizing:border-box;overflow:hidden;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
 #info .turnmsg{font-family:var(--fd);font-size:27px;line-height:1.2;color:#ffe14d;margin-bottom:8px;-webkit-text-stroke:4px #3a1a00;paint-order:stroke fill;text-shadow:none}
@@ -210,8 +219,8 @@ body.touch #tools{gap:8px}body.touch #tools .btn{font-size:30px;padding:2px 14px
     <img class="av" id="av0" style="left:14px;top:569px" alt="">
     <div class="pinfo" id="pi1" style="top:166px"></div>
     <div class="pinfo" id="pi0" style="top:486px"></div>
-    <div class="score" id="sc1" style="top:84px">0</div>
-    <div class="score" id="sc0" style="top:657px">0</div>
+    <div class="score" id="sc1" style="top:112px">0</div>
+    <div class="score" id="sc0" style="top:668px">0</div>
     <div id="info"><div class="turnmsg" id="turnmsg"></div><div class="log" id="log"></div></div>
     <div id="mbox"></div>
     <div id="deckinfo"></div>
@@ -379,7 +388,7 @@ const money=p=>p===0?SAVE.money:NETL()?NET.peerMoney:oppMoney(S.chars[1]);
 function addMoney(p,v){if(p===0)SAVE.money+=v;else SAVE.opp[S.chars[1]]=oppMoney(S.chars[1])+v}
 
 /* =================== 배치 (PSP 480x272 화면을 1280x726으로) =================== */
-const W=72,H=112,FS=1,HS=1.34,CS0=.68,CS1=.6; // FS 바닥패, HS 내 손패, CS0/CS1 내/상대 먹은 패 // HS: 내 손패 배율 (예전 .88에서 20% 키움)
+const W=72,H=112,FS=1,HS=1.34,CS0=1.1,CS1=.98; // FS 바닥패, HS 내 손패, CS0/CS1 내/상대 먹은 패 // HS: 내 손패 배율 (예전 .88에서 20% 키움)
 const COLS=[318,402,486,654,738,822],ROWS=[168,350];
 const SLOT=[...COLS.map(x=>[x,ROWS[0]]),...COLS.map(x=>[x,ROWS[1]])];
 const SLOT_ORDER=[2,8,3,9,1,7,4,10,0,6,5,11];
@@ -404,12 +413,14 @@ function layout(){
   const byM={};S.field.forEach(id=>{const m=card(id).m;(byM[m]=byM[m]||[]).push(id)});
   for(const m in byM){const [sx,sy]=SLOT[slotOf(+m)];byM[m].forEach((id,k)=>P[id]=[sx+k*8,sy+k*4,FS,100+k,false])}
   sortedHand().forEach((id,i)=>{const [x,y]=HAND(i);P[id]=[x,y,HS,300+i,false]});
-  S.hand[1].forEach((id,i)=>P[id]=[160+i*16,86,.4,300+i,true]);
+  S.hand[1].forEach((id,i)=>P[id]=[924+i*11,150,.42,300+i,true]); // 상대 손패: 오른쪽 위 작게
   for(const p of [0,1]){
-    const y=p===0?558:8,gs=[[],[],[],[]],cs=p===0?CS0:CS1,cw=W*cs; // CS0: 내 먹은 패 배율
+    const cs=p===0?CS0:CS1,cw=W*cs,y=p===0?726-H*cs-3:6,x0=152,x1=p===0?900:1048,gs=[[],[],[],[]];
     S.cap[p].slice().sort((a,b)=>card(a).m-card(b).m).forEach(id=>gs[capGroup(card(id))].push(id));
-    const gx=[165,292,470,650],gw=[118,170,172,p?390:255];
-    gs.forEach((ids,gi)=>{const n=ids.length;const step=n>1?Math.min(gi===3?(p?18:19):(p?24:26),(gw[gi]-cw)/(n-1)):0;ids.forEach((id,k)=>P[id]=[gx[gi]+k*step,y,cs,200+k,false])});
+    // 비어 있지 않은 묶음만 차례로 놓고, 겹침 간격은 남는 너비에 맞춰 함께 줄임
+    const used=gs.filter(g=>g.length),gap=14,ideal=cw*.48,ov=used.reduce((t,g)=>t+g.length-1,0);
+    const step=ov?Math.min(ideal,(x1-x0-used.length*cw-gap*(used.length-1))/ov):0;
+    let x=x0;used.forEach(ids=>{ids.forEach((id,k)=>P[id]=[x+k*step,y,cs,200+k,false]);x+=cw+(ids.length-1)*step+gap});
   }
   for(const id in S.over)P[id]=[S.over[id][0],S.over[id][1],FS,900,false];
   CARDS.forEach(c=>{const e=EL[c.id],p=P[c.id];
@@ -469,6 +480,22 @@ function hitBurst(cx,cy,sc){
 }
 // 화면 번쩍임
 function screenFlash(){if(!OPT.fx)return;const f=document.createElement('div');f.className='scrflash';$('#stage').appendChild(f);setTimeout(()=>f.remove(),500)}
+
+// 맞는 패: 화면 가운데에 크게 띄웠다가 제자리로 내리꽂음
+async function zoomHit(id){
+  if(!OPT.fx)return false;
+  const e=EL[id],ZS=2.4,sp=Math.max(OPT.speed,.75);
+  e.classList.remove('down','fly');e.style.zIndex=5200;delete POS[id];
+  const g=document.createElement('div');g.className='zoomglow';$('#stage').appendChild(g);
+  e.style.transition=`transform ${(.26/sp).toFixed(2)}s cubic-bezier(.2,.9,.3,1.15)`;
+  e.style.transform=`translate(${640-W*ZS/2}px,${352-H*ZS/2}px) scale(${ZS}) rotate(-4deg)`;
+  e.classList.add('zoomed');
+  await realSleep(520/sp);
+  e.classList.remove('zoomed');g.classList.add('out');setTimeout(()=>g.remove(),300);
+  e.style.transition=`transform ${(.17/sp).toFixed(2)}s cubic-bezier(.6,0,1,.6)`;
+  clearTimeout(e._zt);e._zt=setTimeout(()=>e.style.transition='',260/sp);
+  return true;
+}
 function setMsg(t){$('#turnmsg').textContent=t||''}
 function logMsg(t){S.log.unshift(t);S.log=S.log.slice(0,6);$('#log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('')}
 function banner(text,color='#ffde4a',ms){const b=$('#banner');ms=ms||1300/OPT.speed;
@@ -516,7 +543,7 @@ function renderPanels(){
     $('#pi'+p).innerHTML=`<div class="nm">${nm[p]}${p===1&&!NETL()?` <small>Lv.${LV(S.chars[1])}</small>`:''}</div><div class="money">${won(money(p))}</div>
       <div class="cnt">광 <b>${r.nG}</b> · 열 <b>${r.nY}</b> · 띠 <b>${r.nT}</b> · 피 <b>${r.nP}</b></div><div class="tags">${tags.join('')}</div>`;
     const sc=$('#sc'+p);sc.textContent=r.total;
-    if(r.total>S.lastScore[p]){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop');if(OPT.fx&&S.lastScore[p]!=null){const pl=document.createElement('div');pl.className='scplus';pl.textContent='+'+(r.total-S.lastScore[p]);pl.style.left='436px';pl.style.top=(p?78:651)+'px';$('#stage').appendChild(pl);setTimeout(()=>pl.remove(),1050)}}S.lastScore[p]=r.total;
+    if(r.total>S.lastScore[p]){sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop');if(OPT.fx&&S.lastScore[p]!=null){const pl=document.createElement('div');pl.className='scplus';pl.textContent='+'+(r.total-S.lastScore[p]);pl.style.left='146px';pl.style.top=(p?110:620)+'px';$('#stage').appendChild(pl);setTimeout(()=>pl.remove(),1050)}}S.lastScore[p]=r.total;
     $('#av'+p).classList.toggle('turn',S.running&&S.turn===p);
   }
   $('#mbox').innerHTML=`<div>${NETL()?`2인 대전 · 방 <b>${NET.room}</b> · ${NET.role==='host'?'방장':'참가'}`:`상대 <b>${CH(S.chars[1]).name}</b> · 난이도 ${'★'.repeat(LV(S.chars[1]))}${'☆'.repeat(5-LV(S.chars[1]))}`}</div>
@@ -656,7 +683,7 @@ async function firstPuk(p){
 async function payOwed(){
   for(const q of [0,1])if(S.owe[q]>0&&hasPi(1-q)){const n=S.owe[q];S.owe[q]=0;floatText('첫뻑 외상 피!',560,q?60:600,'#e9b3ff');await stealPi(q,n);renderPanels()}
 }
-async function placeOnField(id,p){const hit=fieldOf(card(id).m).length>0;rm(S.hand[p],id);S.field.push(id);layout();await sleep(400);hit?SFX.chak():SFX.tuk();slam(id,hit);await sleep(120)}
+async function placeOnField(id,p){const hit=fieldOf(card(id).m).length>0;const z=hit&&await zoomHit(id);rm(S.hand[p],id);S.field.push(id);layout();await sleep(z?190:400);hit?SFX.chak():SFX.tuk();slam(id,hit);await sleep(120)}
 async function doTurn(p,hid){
   const prev=calc(p);let take=[],steal=0,played=null,pm=[];
   if(hid==null){S.bombTok[p]--}
@@ -691,7 +718,7 @@ async function doTurn(p,hid){
     F=f;break;
   }
   if(F!=null){
-    const hitF=fieldOf(card(F).m).length>0;delete S.over[F];S.field.push(F);layout();await sleep(400);hitF?SFX.chak():SFX.tuk();slam(F,hitF);await sleep(150);
+    const hitF=fieldOf(card(F).m).length>0;const zF=hitF&&await zoomHit(F);delete S.over[F];S.field.push(F);layout();await sleep(zF?190:400);hitF?SFX.chak():SFX.tuk();slam(F,hitF);await sleep(150);
     const fc=card(F);
     if(played&&fc.m===played.m){
       handled=true;
@@ -1016,6 +1043,7 @@ function applyState(m){
 {
   const L0=layout;layout=function(){L0();if(NETH())tx(snapState())};
   const S0=slam;slam=function(id,st){S0(id,st);if(NETH())tx({t:'slam',id,st:!!st})};
+  const Z0=zoomHit;zoomHit=function(id){if(NETH()&&OPT.fx)tx({t:'zoom',id});return Z0(id)};
   const B0=banner;banner=function(text,color,ms){B0(text,color,ms);if(NETH())tx({t:'banner',text,color,ms})};
   const K0=shakeScreen;shakeScreen=function(){K0();if(NETH())tx({t:'shake'})};
   const F0=floatText;floatText=function(t,x,y,c){F0(t,x,y,c);if(NETH())tx({t:'float',text:t,x,y:660-y,c})};
@@ -1033,6 +1061,7 @@ function netHandle(m){
     case 'vs':vsSplash();break;
     case 'st':applyState(m);break;
     case 'slam':slam(m.id,m.st);break;
+    case 'zoom':zoomHit(m.id);break;
     case 'banner':banner(m.text,m.color,m.ms);break;
     case 'shake':shakeScreen();break;
     case 'float':floatText(m.text,m.x,m.y,m.c);break;
